@@ -1,0 +1,20 @@
+# =============================================================================
+# Issue template configuration
+# =============================================================================
+#
+# This file controls the issue template chooser screen.
+#
+# When a user clicks "New issue", they see the form-based templates defined
+# in this directory (*.yml files) plus any contact links configured below.
+#
+# Setting `blank_issues_enabled: false` removes the "Open a blank issue"
+# escape hatch, ensuring every issue uses a structured template. This is
+# the recommended setting for serious projects.
+# =============================================================================
+
+blank_issues_enabled: false
+
+contact_links:
+  - name: Discussion or open-ended question
+    url: https://github.com/isnow-git/openorchestra/discussions
+    about: For design discussions, architectural questions, or anything not yet actionable as a bug or feature request. (Enable Discussions in repo settings to use this link.)

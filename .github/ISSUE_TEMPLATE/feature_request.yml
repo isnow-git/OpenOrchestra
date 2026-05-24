@@ -1,0 +1,82 @@
+name: Feature request
+description: Propose a new capability or significant enhancement.
+title: "[Feature]: "
+labels: ["kind: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing an idea.
+
+        Before filing:
+        1. Check the [roadmap](https://github.com/isnow/openorchestra/blob/main/docs/roadmap.md) to see if this is already planned.
+        2. Search [existing issues](https://github.com/isnow/openorchestra/issues?q=is%3Aissue) for related requests.
+        3. For significant architectural changes, consider opening a [discussion](https://github.com/isnow/openorchestra/discussions) first or proposing an [ADR](https://github.com/isnow/openorchestra/tree/main/docs/adr).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What problem does this feature solve? Describe the user need, not the solution.
+      placeholder: When routing between multiple providers, I cannot specify a fallback chain — if the primary provider fails, the request errors out instead of trying the next one.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How would this feature work from the user's perspective? Code examples welcome.
+      placeholder: |
+        Add a `Router::with_fallback(providers: Vec<Provider>)` constructor that tries each provider in order until one succeeds.
+
+        ```rust
+        let router = Router::with_fallback(vec![primary, fallback]);
+        ```
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What other approaches did you consider, and why did you discard them?
+
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Suggested project phase
+      description: Which roadmap phase do you think this fits best?
+      options:
+        - "Phase 1 — Foundations"
+        - "Phase 2 — Real RAG"
+        - "Phase 3 — Cost Optimization"
+        - "Phase 4 — Scale & Agents"
+        - "Unsure / not roadmap-aligned"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: crate
+    attributes:
+      label: Likely affected crate(s)
+      multiple: true
+      options:
+        - openorchestra-core
+        - openorchestra-planner
+        - openorchestra-retrieval
+        - openorchestra-llm
+        - openorchestra-cache
+        - openorchestra-executor
+        - openorchestra-observability
+        - examples / integration
+        - cross-cutting
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Anything else — references, prior art in other projects, mockups.

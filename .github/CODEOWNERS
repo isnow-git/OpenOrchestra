@@ -1,0 +1,17 @@
+# =============================================================================
+# Code owners
+# =============================================================================
+#
+# This file declares who is automatically requested for review when a pull
+# request modifies certain files. Patterns follow gitignore syntax.
+#
+# Rules are evaluated last-match-wins, so more specific rules at the bottom
+# override broader rules at the top.
+#
+# As contributors are added to the project, this file will grow with
+# crate-specific ownership patterns. For now, a single owner covers
+# everything.
+# =============================================================================
+
+# Default owner for everything in the repo
+*    @isnow-git
