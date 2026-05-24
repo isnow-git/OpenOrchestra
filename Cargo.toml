@@ -1,0 +1,147 @@
+# =============================================================================
+# OpenOrchestra — Workspace manifest
+# =============================================================================
+#
+# This file defines the Cargo workspace. Individual library crates live under
+# `crates/` and inherit common metadata and dependencies from this manifest.
+#
+# Add a new crate:
+#   1. Create the directory under `crates/<name>/`
+#   2. Add `crates/<name>` to `members` below
+#   3. In the new crate's Cargo.toml, inherit metadata with `*.workspace = true`
+#
+# Run common tasks:
+#   cargo build --workspace
+#   cargo test --workspace
+#   cargo clippy --workspace --all-targets -- -D warnings
+#   cargo fmt --all
+# =============================================================================
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/planner",
+    "crates/retrieval",
+    "crates/llm",
+    "crates/cache",
+    "crates/executor",
+    "crates/observability",
+    "crates/examples",
+]
+
+# Shared metadata inherited by member crates via `*.workspace = true`.
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+license = "MIT"
+authors = ["Simon Villers 51920810+isnow-git@users.noreply.github.com"]
+repository = "https://github.com/isnow-git/openorchestra"
+homepage = "https://github.com/isnow-git/openorchestra"
+documentation = "https://docs.rs/openorchestra"
+readme = "README.md"
+keywords = ["llm", "ai", "orchestration", "rag", "agents"]
+categories = ["api-bindings", "asynchronous"]
+
+# =============================================================================
+# Shared dependencies
+# =============================================================================
+#
+# Crates declare these with `<dep>.workspace = true` to inherit the version and
+# feature set defined here. This guarantees a single version of each library
+# across the whole workspace and is the modern, recommended Cargo style.
+# =============================================================================
+
+[workspace.dependencies]
+# --- Async runtime ---
+tokio = { version = "1.42", features = ["full"] }
+tokio-util = "0.7"
+futures = "0.3"
+async-trait = "0.1"
+
+# --- Error handling ---
+thiserror = "2.0"   # for library error types
+anyhow = "1.0"      # for examples and tests only
+
+# --- Serialization ---
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+# --- HTTP client (used by LLM providers) ---
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+
+# --- Observability ---
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# --- Utilities ---
+uuid = { version = "1.11", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+bytes = "1.9"
+url = "2.5"
+
+# --- Testing ---
+tokio-test = "0.4"
+mockall = "0.13"
+wiremock = "0.6"
+pretty_assertions = "1.4"
+
+# --- Internal crates (allow them to depend on each other by path) ---
+openorchestra-core = { path = "crates/core", version = "0.1.0" }
+openorchestra-planner = { path = "crates/planner", version = "0.1.0" }
+openorchestra-retrieval = { path = "crates/retrieval", version = "0.1.0" }
+openorchestra-llm = { path = "crates/llm", version = "0.1.0" }
+openorchestra-cache = { path = "crates/cache", version = "0.1.0" }
+openorchestra-executor = { path = "crates/executor", version = "0.1.0" }
+openorchestra-observability = { path = "crates/observability", version = "0.1.0" }
+
+# =============================================================================
+# Workspace-wide lints
+# =============================================================================
+#
+# Crates inherit these by declaring `[lints] workspace = true` in their own
+# manifest. Individual crates may add or override lints in their `lib.rs`
+# with attribute-level `#![warn(...)]` or `#![allow(...)]`.
+# =============================================================================
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Promote pedantic and nursery groups to warnings across the workspace.
+# Individual crates may opt out of specific lints they find too noisy.
+pedantic = { level = "warn", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+# Module-name repetition is unavoidable with the Rust idiom of having an
+# Error type per module, so allow it project-wide.
+module_name_repetitions = "allow"
+
+# =============================================================================
+# Compilation profiles
+# =============================================================================
+
+# Debug builds: fast compile, full debug info. Used by `cargo build`.
+[profile.dev]
+opt-level = 0
+debug = true
+incremental = true
+
+# Release builds: full optimization. Used by `cargo build --release`.
+# These settings match what published crates typically use for benchmarks.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = false
+strip = "symbols"
+panic = "abort"
+
+# Optimized debug profile for running examples and integration tests at
+# reasonable speed without losing too much information. Invoked with
+# `cargo build --profile dev-opt`.
+[profile.dev-opt]
+inherits = "dev"
+opt-level = 2
+debug = true
+incremental = true
