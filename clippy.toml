@@ -22,3 +22,38 @@ cognitive-complexity-threshold = 30
 # This is also enforced by lint attributes in each crate's `lib.rs`.
 allow-expect-in-tests = true
 allow-unwrap-in-tests = true
+
+# Identifiers that the `doc_markdown` lint should leave alone.
+# Defaults include common acronyms like HTML, IEEE, GraphQL, etc.
+# We extend the list with the project's product names and the names of
+# the third-party LLM providers we reference frequently in doc comments.
+doc-valid-idents = [
+    # ---- defaults (preserve them by re-listing) ----
+    "KiB", "MiB", "GiB", "TiB", "PiB", "EiB",
+    "DirectX",
+    "ECMAScript",
+    "GPLv2", "GPLv3",
+    "GitHub", "GitLab",
+    "IPv4", "IPv6",
+    "ClojureScript", "CoffeeScript", "JavaScript", "PureScript", "TypeScript",
+    "WebAssembly", "NaN", "NaNs",
+    "OAuth", "GraphQL",
+    "OCaml",
+    "OpenAL", "OpenDNS", "OpenGL", "OpenMP", "OpenSSH", "OpenSSL", "OpenStreetMap", "OpenTelemetry",
+    "WebGL",
+    "Stack Overflow",
+    "Plan 9",
+    "iOS", "macOS", "FreeBSD",
+    "TeX", "LaTeX", "BibTeX", "BibLaTeX",
+    "MinGW",
+    "CamelCase",
+    # ---- project-specific additions ----
+    "OpenOrchestra",
+    "OpenAI",
+    "Ollama",
+    "Anthropic",
+    "PostgreSQL",
+    "DataStore",
+    "RustRover",
+    "JetBrains",
+]

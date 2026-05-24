@@ -15,6 +15,6 @@
 # =============================================================================
 
 [toolchain]
-channel = "1.83.0"
+channel = "1.94.0"
 components = ["rustfmt", "clippy", "rust-src"]
 profile = "default"

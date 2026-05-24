@@ -1,0 +1,91 @@
+# =============================================================================
+# Git attributes — line endings and language hints
+# =============================================================================
+#
+# This file ensures every contributor — regardless of platform — sees the
+# same line endings in their working tree. Without it, Windows checkouts can
+# silently convert LF to CRLF, breaking `cargo fmt --check` and similar
+# strict-newline tools.
+#
+# The first rule says: auto-detect text files and normalize to LF in the
+# repository. Subsequent rules pin specific extensions explicitly for
+# clarity and to override the auto detection where needed.
+# =============================================================================
+
+# Default: auto-detect text, normalize to LF in the repository.
+* text=auto eol=lf
+
+# -----------------------------------------------------------------------------
+# Source code (always LF, no exceptions)
+# -----------------------------------------------------------------------------
+*.rs       text eol=lf
+*.toml     text eol=lf
+*.yaml     text eol=lf
+*.yml      text eol=lf
+*.json     text eol=lf
+*.md       text eol=lf
+*.sh       text eol=lf
+*.py       text eol=lf
+*.html     text eol=lf
+*.css      text eol=lf
+*.js       text eol=lf
+*.ts       text eol=lf
+
+# -----------------------------------------------------------------------------
+# Documentation and config (always LF)
+# -----------------------------------------------------------------------------
+.gitignore        text eol=lf
+.gitattributes    text eol=lf
+.editorconfig     text eol=lf
+*.env.example     text eol=lf
+LICENSE           text eol=lf
+Dockerfile        text eol=lf
+
+# -----------------------------------------------------------------------------
+# Windows-specific files that need CRLF
+# -----------------------------------------------------------------------------
+*.bat      text eol=crlf
+*.cmd      text eol=crlf
+*.ps1      text eol=crlf
+
+# -----------------------------------------------------------------------------
+# Binary files — never apply line-ending or text conversions
+# -----------------------------------------------------------------------------
+*.png      binary
+*.jpg      binary
+*.jpeg     binary
+*.gif      binary
+*.ico      binary
+*.svg      binary
+*.pdf      binary
+*.zip      binary
+*.tar.gz   binary
+*.tgz      binary
+*.gz       binary
+*.bz2      binary
+*.xz       binary
+*.7z       binary
+*.woff     binary
+*.woff2    binary
+*.ttf      binary
+*.otf      binary
+*.eot      binary
+
+# -----------------------------------------------------------------------------
+# Rust/ML model files (binary)
+# -----------------------------------------------------------------------------
+*.safetensors    binary
+*.onnx           binary
+*.gguf           binary
+*.bin            binary
+
+# -----------------------------------------------------------------------------
+# Language hints for GitHub's linguist (improves repo language stats)
+# -----------------------------------------------------------------------------
+# Mark documentation as documentation, not code.
+docs/**          linguist-documentation
+*.md             linguist-documentation
+LICENSE          linguist-documentation
+
+# Mark generated files as generated.
+Cargo.lock       linguist-generated=true
