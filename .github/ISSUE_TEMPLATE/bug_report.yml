@@ -1,0 +1,98 @@
+name: Bug report
+description: Report a defect, regression, or unexpected behavior.
+title: "[Bug]: "
+labels: ["kind: bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+
+        Before filing, please:
+        1. Search [existing issues](https://github.com/isnow/openorchestra/issues?q=is%3Aissue) to avoid duplicates.
+        2. Make sure you can reproduce the issue on `main`.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A clear, one-paragraph description of what is wrong.
+      placeholder: When I call `Router::route` with no providers registered, the call hangs instead of returning an error.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: The smallest possible reproduction. Ideally a code snippet or a sequence of commands.
+      placeholder: |
+        1. Build the workspace with `cargo build --workspace`
+        2. Run `cargo run --example 01_summarize_minimal`
+        3. Observe...
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What actually happened. Include error messages, stack traces, or unexpected output verbatim.
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: crate
+    attributes:
+      label: Affected crate
+      description: Which crate(s) are involved? If unsure, choose "other / unsure".
+      multiple: true
+      options:
+        - openorchestra-core
+        - openorchestra-planner
+        - openorchestra-retrieval
+        - openorchestra-llm
+        - openorchestra-cache
+        - openorchestra-executor
+        - openorchestra-observability
+        - examples / integration
+        - other / unsure
+    validations:
+      required: true
+
+  - type: input
+    id: rust-version
+    attributes:
+      label: Rust version
+      description: Output of `rustc --version` on your machine.
+      placeholder: rustc 1.94.0 (2026-04-14)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other (specify in details)
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Anything else that might help — logs, screenshots, related issues, hypotheses.
