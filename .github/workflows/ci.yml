@@ -1,0 +1,130 @@
+# =============================================================================
+# Continuous Integration
+# =============================================================================
+#
+# Runs on every push to `main` and on every pull request targeting `main`.
+# Four parallel jobs cover the quality bar:
+#
+#   1. fmt    — formatting check (cargo fmt --check)
+#   2. clippy — lint check (cargo clippy with all warnings as errors)
+#   3. build  — workspace build with all features enabled
+#   4. test   — workspace test suite with all features enabled
+#
+# All jobs run on `ubuntu-latest`. Each job sets up Rust, restores the Cargo
+# cache, and runs its check. Total wall-clock time should be under 5 minutes
+# on a clean run.
+#
+# A dedicated MSRV job is intentionally absent for now. The project does not
+# yet commit to a formal backward compatibility policy; it pins a single
+# toolchain version via `rust-toolchain.toml` that all contributors use.
+# A proper MSRV job will be added when a policy is documented in an ADR.
+#
+# To bypass CI on a commit (e.g. a typo fix that obviously cannot break the
+# build), use `[skip ci]` in the commit message. Use sparingly.
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs when a new commit is pushed to the same branch.
+# This avoids wasting CI minutes on stale runs after a force-push or
+# rapid-fire commits.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
+  # Avoid incremental compilation in CI: it produces larger caches without
+  # speeding up clean builds, which is what CI does most of the time.
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Formatting check — fast, fail-fast.
+  # ---------------------------------------------------------------------------
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+  # ---------------------------------------------------------------------------
+  # Clippy lint check — strict, fails on any warning.
+  # ---------------------------------------------------------------------------
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: clippy
+
+      - name: Run clippy
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+
+  # ---------------------------------------------------------------------------
+  # Build check — ensures the workspace compiles with all features enabled.
+  # ---------------------------------------------------------------------------
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: build
+
+      - name: Build workspace
+        run: cargo build --workspace --all-features --verbose
+
+  # ---------------------------------------------------------------------------
+  # Test suite — unit + integration tests across the workspace.
+  # ---------------------------------------------------------------------------
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: test
+
+      - name: Run tests
+        run: cargo test --workspace --all-features --verbose

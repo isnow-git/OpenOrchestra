@@ -1,0 +1,74 @@
+# =============================================================================
+# Dependabot configuration
+# =============================================================================
+#
+# Dependabot opens pull requests for outdated dependencies and security
+# vulnerabilities. Two ecosystems are tracked:
+#
+#   - Cargo:           Rust crate dependencies (Cargo.toml)
+#   - github-actions:  Action versions in .github/workflows/*.yml
+#
+# Updates are grouped to avoid PR spam. Patch and minor bumps are batched into
+# a single weekly PR per ecosystem; major bumps come as individual PRs so
+# their potentially-breaking changes get a focused review.
+# =============================================================================
+
+version: 2
+
+updates:
+  # ---------------------------------------------------------------------------
+  # Rust crates
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: "cargo"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Brussels"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    labels:
+      - "kind: chore"
+      - "area: repo"
+    groups:
+      # Batch patch and minor bumps into one weekly PR per group.
+      tokio-stack:
+        patterns:
+          - "tokio"
+          - "tokio-*"
+          - "futures*"
+        update-types: ["minor", "patch"]
+      serde-stack:
+        patterns:
+          - "serde"
+          - "serde_*"
+        update-types: ["minor", "patch"]
+      tracing-stack:
+        patterns:
+          - "tracing"
+          - "tracing-*"
+        update-types: ["minor", "patch"]
+      other-minor-patch:
+        patterns:
+          - "*"
+        update-types: ["minor", "patch"]
+
+  # ---------------------------------------------------------------------------
+  # GitHub Actions
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Brussels"
+    commit-message:
+      prefix: "chore(ci)"
+      include: "scope"
+    labels:
+      - "kind: chore"
+      - "area: ci"

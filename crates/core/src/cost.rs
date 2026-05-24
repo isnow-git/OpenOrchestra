@@ -6,6 +6,7 @@
 //! per-pipeline reports.
 
 use serde::{Deserialize, Serialize};
+use std::ops::{Add, AddAssign};
 
 /// Token usage report for a single provider call.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,14 +23,23 @@ impl TokenUsage {
     pub const fn total(&self) -> u32 {
         self.prompt_tokens + self.completion_tokens
     }
+}
 
-    /// Combine two usage reports.
-    #[must_use]
-    pub const fn add(self, other: Self) -> Self {
+impl Add for TokenUsage {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
         Self {
             prompt_tokens: self.prompt_tokens + other.prompt_tokens,
             completion_tokens: self.completion_tokens + other.completion_tokens,
         }
+    }
+}
+
+impl AddAssign for TokenUsage {
+    fn add_assign(&mut self, other: Self) {
+        self.prompt_tokens += other.prompt_tokens;
+        self.completion_tokens += other.completion_tokens;
     }
 }
 
@@ -52,12 +62,20 @@ impl Cost {
     pub const fn from_usd(usd: f64) -> Self {
         Self { usd }
     }
+}
 
-    /// Add two costs together.
-    #[must_use]
-    pub fn add(self, other: Self) -> Self {
+impl Add for Cost {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
         Self {
             usd: self.usd + other.usd,
         }
+    }
+}
+
+impl AddAssign for Cost {
+    fn add_assign(&mut self, other: Self) {
+        self.usd += other.usd;
     }
 }
