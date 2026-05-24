@@ -6,7 +6,7 @@
 
 Route prompts intelligently between local models (Ollama) and cloud providers (Anthropic, OpenAI, and more) to balance cost, latency, and quality — with semantic caching, hybrid RAG, and full token accounting, all built from first principles.
 
-[![CI](https://github.com/isnow/openorchestra/actions/workflows/ci.yml/badge.svg)](https://github.com/isnow/openorchestra/actions/workflows/ci.yml)
+[![CI](https://github.com/isnow-git/openorchestra/actions/workflows/ci.yml/badge.svg)](https://github.com/isnow-git/openorchestra/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Rust](https://img.shields.io/badge/Rust-1.94+-orange.svg)](https://www.rust-lang.org)
 [![Status](https://img.shields.io/badge/status-phase%201%20%E2%80%94%20WIP-yellow.svg)](#project-status)
@@ -62,7 +62,7 @@ The goal is not to be the easiest LLM library. The goal is to be the one you rea
 
 ```bash
 # 1. Clone
-git clone https://github.com/isnow/openorchestra.git
+git clone https://github.com/isnow-git/openorchestra.git
 cd openorchestra
 
 # 2. Start the supporting services (Redis + Qdrant)
@@ -199,7 +199,7 @@ For more complete examples — including custom retrieval, custom routers, and H
 
 OpenOrchestra is a **work-in-progress portfolio and learning project**. It is built in public to demonstrate engineering practices around LLM systems, not to compete with established frameworks.
 
-**Current phase:** Phase 1 — Foundations. See the [GitHub Project board](https://github.com/isnow/openorchestra/projects) and [milestones](https://github.com/isnow/openorchestra/milestones) for live progress.
+**Current phase:** Phase 1 — Foundations. See the [GitHub Project board](https://github.com/isnow-git/openorchestra/projects) and [milestones](https://github.com/isnow-git/openorchestra/milestones) for live progress.
 
 **Phase 1 progress** _(updated as each milestone closes)_
 
@@ -255,6 +255,6 @@ OpenOrchestra is released under the [MIT License](LICENSE). You are free to use,
 
 ## About
 
-Built by **Simon Villers** ([@isnow](https://github.com/isnow)) as part of an ongoing exploration of LLM systems engineering.
+Built by **Simon Villers** ([@isnow-git](https://github.com/isnow-git)) as part of an ongoing exploration of LLM systems engineering.
 
 This project is part of my portfolio. If you are a recruiter or engineer interested in discussing the design choices, I am happy to walk through them — feel free to open an issue or reach out on [LinkedIn](https://www.linkedin.com/in/simon-villers/).
