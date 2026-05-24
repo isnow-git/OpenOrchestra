@@ -6,8 +6,9 @@
 
 Route prompts intelligently between local models (Ollama) and cloud providers (Anthropic, OpenAI, and more) to balance cost, latency, and quality — with semantic caching, hybrid RAG, and full token accounting, all built from first principles.
 
+[![CI](https://github.com/isnow/openorchestra/actions/workflows/ci.yml/badge.svg)](https://github.com/isnow/openorchestra/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Rust](https://img.shields.io/badge/Rust-1.75+-orange.svg)](https://www.rust-lang.org)
+[![Rust](https://img.shields.io/badge/Rust-1.94+-orange.svg)](https://www.rust-lang.org)
 [![Status](https://img.shields.io/badge/status-phase%201%20%E2%80%94%20WIP-yellow.svg)](#project-status)
 [![Architecture](https://img.shields.io/badge/architecture-library--first-success.svg)](docs/architecture/overview.md)
 
@@ -51,7 +52,7 @@ The goal is not to be the easiest LLM library. The goal is to be the one you rea
 
 ### Prerequisites
 
-- Rust 1.75 or newer ([install](https://www.rust-lang.org/tools/install))
+- Rust 1.94 or newer ([install](https://www.rust-lang.org/tools/install))
 - Docker & Docker Compose (for Redis, Qdrant, Postgres)
 - One of the following:
   - **[Ollama](https://ollama.com)** installed locally (recommended, fully offline) — `ollama pull llama3.1:8b`
@@ -222,7 +223,7 @@ OpenOrchestra is a **work-in-progress portfolio and learning project**. It is bu
 
 | Concern | Choice | Rationale |
 |---|---|---|
-| Language | Rust 1.75+ | Performance, type safety, no GC pauses on hot paths. |
+| Language | Rust 1.94+ | Performance, type safety, no GC pauses on hot paths. |
 | Async runtime | Tokio | De facto standard, excellent ecosystem. |
 | Local LLM | [Ollama](https://ollama.com) | Easy local model management, OpenAI-compatible HTTP API, no Python required. |
 | Cloud LLMs | Anthropic, OpenAI (pluggable) | Available behind feature flags; not required to use the project. |
