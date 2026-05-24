@@ -1,0 +1,24 @@
+# =============================================================================
+# clippy configuration
+# =============================================================================
+#
+# Thresholds and project-specific knobs for the clippy linter.
+# Most lint enable/disable decisions are made at the crate level via attributes
+# in `lib.rs`, not here.
+# =============================================================================
+
+# Allow up to 8 arguments before warning. The default of 7 is sometimes
+# uncomfortably tight for constructors of complex pipeline components.
+too-many-arguments-threshold = 8
+
+# Type complexity threshold (default 250). LLM provider types with many type
+# parameters can legitimately exceed this; raise modestly rather than ignore.
+type-complexity-threshold = 350
+
+# Cognitive complexity threshold for individual functions.
+cognitive-complexity-threshold = 30
+
+# Allow `unwrap()` and `expect()` in tests and examples only.
+# This is also enforced by lint attributes in each crate's `lib.rs`.
+allow-expect-in-tests = true
+allow-unwrap-in-tests = true

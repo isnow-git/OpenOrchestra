@@ -1,0 +1,25 @@
+# =============================================================================
+# rustfmt configuration
+# =============================================================================
+#
+# Applied by `cargo fmt` and enforced in CI. The goal is consistent formatting
+# across all contributors, not personal preference.
+#
+# Note: most options below are nightly-only and will be silently ignored on
+# stable. They are kept for documentation purposes and will activate
+# automatically when run on nightly (e.g. `cargo +nightly fmt`).
+# =============================================================================
+
+# Maximum line width. 100 is a common compromise between modern wide displays
+# and side-by-side diff readability.
+max_width = 100
+
+# Use spaces, not tabs (Rust standard).
+hard_tabs = false
+tab_spaces = 4
+
+# Always include a trailing newline at end of file.
+newline_style = "Unix"
+
+# Use the latest edition's idioms.
+edition = "2021"

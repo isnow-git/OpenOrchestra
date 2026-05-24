@@ -1,0 +1,30 @@
+[package]
+name = "openorchestra-examples"
+description = "Runnable examples demonstrating OpenOrchestra usage. Not published to crates.io."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+openorchestra-core.workspace = true
+openorchestra-planner.workspace = true
+openorchestra-llm.workspace = true
+openorchestra-retrieval.workspace = true
+openorchestra-cache.workspace = true
+openorchestra-executor.workspace = true
+openorchestra-observability.workspace = true
+
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
+
+# Examples are auto-discovered from `examples/` — no need to list them here
+# unless they need custom config (e.g. required-features).

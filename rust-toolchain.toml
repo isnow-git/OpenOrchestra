@@ -1,0 +1,20 @@
+# =============================================================================
+# Rust toolchain configuration
+# =============================================================================
+#
+# This file pins the Rust toolchain version used by the project. When anyone
+# runs a cargo command in this directory, rustup will automatically install
+# and use this version.
+#
+# Why pin: ensures every contributor and CI machine compiles with the same
+# compiler, avoiding subtle differences in lints, warnings, and optimizations.
+#
+# Update procedure: open a PR that bumps the channel, run the full test suite
+# locally, and check that `cargo clippy` does not introduce surprising new
+# lints.
+# =============================================================================
+
+[toolchain]
+channel = "1.83.0"
+components = ["rustfmt", "clippy", "rust-src"]
+profile = "default"

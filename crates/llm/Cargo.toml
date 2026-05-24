@@ -1,0 +1,49 @@
+[package]
+name = "openorchestra-llm"
+description = "Provider abstraction, routing, and prompt compilation for OpenOrchestra. Supports Ollama, Anthropic, and OpenAI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+readme = "README.md"
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+# By default only the local Ollama provider is built. Cloud providers must be
+# opted into explicitly to keep build times low and avoid pulling unused
+# network code into binaries that don't need it.
+default = ["ollama"]
+
+# Local-first provider — always available, no network required at compile time.
+ollama = []
+
+# Cloud providers, opt-in.
+anthropic = []
+openai = []
+
+# Convenience feature that enables all providers.
+all-providers = ["ollama", "anthropic", "openai"]
+
+[dependencies]
+openorchestra-core.workspace = true
+async-trait.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
+pretty_assertions.workspace = true
+wiremock.workspace = true
+
+[lints]
+workspace = true
