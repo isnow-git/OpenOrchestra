@@ -1,6 +1,6 @@
 # openorchestra-retrieval
 
-Hybrid search, chunking, reranking, and context compression for [OpenOrchestra](https://github.com/isnow/openorchestra).
+Hybrid search, chunking, reranking, and context compression for [OpenOrchestra](https://github.com/isnow-git/openorchestra).
 
 ## Status
 

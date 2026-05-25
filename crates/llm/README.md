@@ -1,6 +1,6 @@
 # openorchestra-llm
 
-Provider abstraction, routing, and prompt compilation for [OpenOrchestra](https://github.com/isnow/openorchestra).
+Provider abstraction, routing, and prompt compilation for [OpenOrchestra](https://github.com/isnow-git/openorchestra).
 
 This crate implements the [`Provider`](https://docs.rs/openorchestra-core/latest/openorchestra_core/provider/trait.Provider.html) trait for several backends, and provides a `Router` that decides which provider to use for a given step.
 

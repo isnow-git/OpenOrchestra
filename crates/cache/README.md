@@ -1,6 +1,6 @@
 # openorchestra-cache
 
-Exact-match and semantic-similarity caching for [OpenOrchestra](https://github.com/isnow/openorchestra).
+Exact-match and semantic-similarity caching for [OpenOrchestra](https://github.com/isnow-git/openorchestra).
 
 ## Status
 

@@ -9,9 +9,9 @@ body:
         Thanks for proposing an idea.
 
         Before filing:
-        1. Check the [roadmap](https://github.com/isnow/openorchestra/blob/main/docs/roadmap.md) to see if this is already planned.
-        2. Search [existing issues](https://github.com/isnow/openorchestra/issues?q=is%3Aissue) for related requests.
-        3. For significant architectural changes, consider opening a [discussion](https://github.com/isnow/openorchestra/discussions) first or proposing an [ADR](https://github.com/isnow/openorchestra/tree/main/docs/adr).
+        1. Check the [roadmap](https://github.com/isnow-git/openorchestra/blob/main/docs/roadmap.md) to see if this is already planned.
+        2. Search [existing issues](https://github.com/isnow-git/openorchestra/issues?q=is%3Aissue) for related requests.
+        3. For significant architectural changes, consider opening a [discussion](https://github.com/isnow-git/openorchestra/discussions) first or proposing an [ADR](https://github.com/isnow-git/openorchestra/tree/main/docs/adr).
 
   - type: textarea
     id: problem

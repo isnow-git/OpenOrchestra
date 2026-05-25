@@ -45,7 +45,7 @@ rustup component add rust-src   # useful for some IDEs
 ### Setting up
 
 ```bash
-git clone https://github.com/isnow/openorchestra.git
+git clone https://github.com/isnow-git/openorchestra.git
 cd openorchestra
 
 # Start supporting services (Redis, Qdrant)
