@@ -13,7 +13,7 @@ use std::time::Duration;
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Budget {
     /// Maximum total tokens (prompt + completion across all steps).
-    pub max_tokens: u32,
+    pub max_tokens: u64,
     /// Maximum monetary cost in USD.
     pub max_cost_usd: f64,
     /// Maximum wall-clock time for the entire pipeline run.

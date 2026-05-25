@@ -1,6 +1,21 @@
+# =============================================================================
+# openorchestra-observability
+# =============================================================================
+#
+# Foundational tracing, metrics, and exporters used by every other crate in
+# the workspace. Provides:
+#   - `init()` / `Builder` for one-shot subscriber + metrics setup
+#   - `MetricsRecorder` trait with default + no-op implementations
+#   - Typed events (TokenEvent, CostEvent, RoutingDecision, ...)
+#   - Centralized names in `conventions` (spans, metrics, label keys)
+#   - Feature-gated exporters: `otlp` (traces) and `prometheus` (metrics)
+# =============================================================================
+
 [package]
 name = "openorchestra-observability"
-description = "Structured tracing, cost ledger, and evaluation hooks for OpenOrchestra."
+description = "Foundational tracing, metrics, and exporters for OpenOrchestra."
+
+# Inherit all common metadata from the workspace.
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -13,18 +28,62 @@ readme = "README.md"
 keywords.workspace = true
 categories.workspace = true
 
-[dependencies]
-openorchestra-core.workspace = true
-async-trait.workspace = true
-serde.workspace = true
-serde_json.workspace = true
-thiserror.workspace = true
-tokio.workspace = true
-tracing.workspace = true
-
-[dev-dependencies]
-tokio = { workspace = true, features = ["macros", "rt"] }
-pretty_assertions.workspace = true
-
 [lints]
 workspace = true
+
+# =============================================================================
+# Dependencies
+# =============================================================================
+
+[dependencies]
+# --- Internal ---
+openorchestra-core.workspace = true
+
+# --- Tracing & metrics facades ---
+tracing.workspace = true
+tracing-subscriber.workspace = true
+metrics.workspace = true
+
+# --- Error & serde ---
+thiserror.workspace = true
+serde.workspace = true
+
+# --- OTLP exporter (optional, gated by `otlp` feature) ---
+opentelemetry = { version = "0.27", optional = true }
+opentelemetry_sdk = { version = "0.27", optional = true , features = ["rt-tokio"] }
+opentelemetry-otlp = { version = "0.27", optional = true , features = ["grpc-tonic", "trace"] }
+tracing-opentelemetry = { version = "0.28", optional = true }
+
+# --- Prometheus exporter (optional, gated by `prometheus` feature) ---
+metrics-exporter-prometheus = { version = "0.16", optional = true, features = ["http-listener"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
+pretty_assertions.workspace = true
+
+# =============================================================================
+# Features
+# =============================================================================
+#
+# Default build is pure-facade: tracing + metrics with no concrete exporter.
+# Downstream binaries opt into exporters as needed.
+# =============================================================================
+
+[features]
+default = []
+otlp = [
+    "dep:opentelemetry",
+    "dep:opentelemetry_sdk",
+    "dep:opentelemetry-otlp",
+    "dep:tracing-opentelemetry",
+]
+prometheus = ["dep:metrics-exporter-prometheus"]
+full = ["otlp", "prometheus"]
+
+# =============================================================================
+# Examples
+# =============================================================================
+
+[[example]]
+name = "basic_init"
+path = "examples/basic_init.rs"
