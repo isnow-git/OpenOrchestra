@@ -3,7 +3,7 @@
 //! Wires an OpenTelemetry tracer to the `tracing` ecosystem so that spans
 //! created with the `tracing` macros are exported via gRPC OTLP.
 //!
-//! Endpoint defaults to `http://localhost:4317` (OTel Collector default).
+//! Endpoint defaults to `http://localhost:4317` (`OTel` Collector default).
 //! Override via the `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable.
 
 use opentelemetry::{trace::TracerProvider as _, KeyValue};
@@ -24,7 +24,7 @@ pub enum OtlpError {
 
 /// Install a tracing subscriber that exports spans via OTLP.
 ///
-/// `service_name` is reported as the OTel `service.name` resource attribute.
+/// `service_name` is reported as the `OTel` `service.name` resource attribute.
 ///
 /// Must be called from within a Tokio runtime context (the OTLP exporter
 /// spawns background tasks on the active runtime).

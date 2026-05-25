@@ -1,7 +1,7 @@
 //! Prometheus exporter for metrics.
 //!
 //! Exposes a `/metrics` HTTP endpoint on the configured listen address.
-//! Defaults to `127.0.0.1:9464` (matches the OTel Collector's Prometheus
+//! Defaults to `127.0.0.1:9464` (matches the `OTel` Collector's Prometheus
 //! receiver default).
 
 use metrics_exporter_prometheus::PrometheusBuilder;
@@ -24,11 +24,7 @@ pub enum PrometheusError {
 ///
 /// Returns an error if the recorder or HTTP server cannot be installed.
 pub fn install(listen: Option<SocketAddr>) -> Result<(), PrometheusError> {
-    let addr = listen.unwrap_or_else(|| {
-        "127.0.0.1:9464"
-            .parse()
-            .expect("hardcoded socket addr is valid")
-    });
+    let addr = listen.unwrap_or_else(|| SocketAddr::from(([127, 0, 0, 1], 9464)));
 
     PrometheusBuilder::new()
         .with_http_listener(addr)
