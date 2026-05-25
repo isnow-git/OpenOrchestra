@@ -89,6 +89,63 @@ cargo run --example 05_actix_server        # expose the pipeline over HTTP
 
 ---
 
+## Local development
+
+OpenOrchestra ships a `docker-compose.yml` that provisions the two infrastructure services the library needs during development: **Redis** (for caching) and **Qdrant** (for vector retrieval).
+
+LLM providers (Ollama, Anthropic, OpenAI) are intentionally **not** part of the Compose stack — OpenOrchestra is provider-agnostic by design, and Ollama in particular runs better natively (direct GPU access, lower latency).
+
+### Starting the services
+
+```bash
+docker compose up -d
+```
+
+The first run pulls the images (~150 MB total). Subsequent starts are instant.
+
+### Checking that everything is healthy
+
+```bash
+docker compose ps
+```
+
+Both services should report `(healthy)` within a few seconds:
+
+```
+NAME                      IMAGE                    STATUS              PORTS
+openorchestra-redis       redis:8-alpine           Up 5s (healthy)     127.0.0.1:6379->6379/tcp
+openorchestra-qdrant      qdrant/qdrant:v1.17      Up 5s (healthy)     127.0.0.1:6333-6334->6333-6334/tcp
+```
+
+You can also hit the services directly to confirm connectivity:
+
+```bash
+# Redis — should return PONG
+docker compose exec redis redis-cli ping
+
+# Qdrant — should return a JSON status payload
+curl http://localhost:6333/readyz
+```
+
+The Qdrant Web UI is available at <http://localhost:6333/dashboard> for visual inspection of collections and points.
+
+### Stopping the services
+
+```bash
+docker compose down        # stops containers, KEEPS volumes (data preserved)
+docker compose down -v     # stops containers AND wipes volumes (clean slate)
+```
+
+### Port conflicts
+
+If you already run Redis or Qdrant locally on the default ports (6379, 6333, 6334), create a `docker-compose.override.yml` next to the main file to remap them. That file is gitignored and stays local to your machine.
+
+### Performance note for Windows / macOS users
+
+Data is persisted in **named Docker volumes** rather than bind mounts. On Windows (WSL2) and macOS this is significantly faster — bind mounts cross the host ⇄ VM filesystem boundary and add noticeable I/O latency, which would hurt Qdrant's vector operations and Redis's AOF fsyncs.
+
+---
+
 ## Architecture overview
 
 OpenOrchestra is organized as a Cargo workspace of independent crates, each with a single responsibility:
