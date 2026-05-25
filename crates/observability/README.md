@@ -1,6 +1,6 @@
 # openorchestra-observability
 
-Structured tracing, cost ledger, and evaluation hooks for [OpenOrchestra](https://github.com/isnow/openorchestra).
+Structured tracing, cost ledger, and evaluation hooks for [OpenOrchestra](https://github.com/isnow-git/openorchestra).
 
 ## Status
 

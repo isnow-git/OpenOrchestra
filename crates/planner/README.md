@@ -1,6 +1,6 @@
 # openorchestra-planner
 
-Intent classification and DAG plan generation for [OpenOrchestra](https://github.com/isnow/openorchestra).
+Intent classification and DAG plan generation for [OpenOrchestra](https://github.com/isnow-git/openorchestra).
 
 This crate turns a raw user prompt into a structured [`Plan`](https://docs.rs/openorchestra-core/latest/openorchestra_core/planner/struct.Plan.html) — a directed acyclic graph of steps that the executor can run.
 

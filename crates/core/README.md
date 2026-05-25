@@ -1,6 +1,6 @@
 # openorchestra-core
 
-Shared types, traits, and error definitions for the [OpenOrchestra](https://github.com/isnow/openorchestra) workspace.
+Shared types, traits, and error definitions for the [OpenOrchestra](https://github.com/isnow-git/openorchestra) workspace.
 
 This crate is the foundation of the workspace. It defines:
 
@@ -13,7 +13,7 @@ This crate is the foundation of the workspace. It defines:
 
 ## Status
 
-Work-in-progress. APIs are not yet stable. See the [project roadmap](https://github.com/isnow/openorchestra/blob/main/docs/roadmap.md).
+Work-in-progress. APIs are not yet stable. See the [project roadmap](https://github.com/isnow-git/openorchestra/blob/main/docs/roadmap.md).
 
 ## License
 

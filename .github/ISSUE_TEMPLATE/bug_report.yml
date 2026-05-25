@@ -9,7 +9,7 @@ body:
         Thanks for taking the time to report a bug.
 
         Before filing, please:
-        1. Search [existing issues](https://github.com/isnow/openorchestra/issues?q=is%3Aissue) to avoid duplicates.
+        1. Search [existing issues](https://github.com/isnow-git/openorchestra/issues?q=is%3Aissue) to avoid duplicates.
         2. Make sure you can reproduce the issue on `main`.
 
   - type: textarea

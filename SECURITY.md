@@ -13,7 +13,7 @@ If you believe you have found a security vulnerability in OpenOrchestra, **pleas
 Instead, report it privately through one of the following channels:
 
 1. **GitHub Security Advisory** (preferred) — open a draft advisory at:
-   <https://github.com/isnow/openorchestra/security/advisories/new>
+   <https://github.com/isnow-git/openorchestra/security/advisories/new>
 
 2. **Email** — contact the maintainer directly. Include "SECURITY" in the subject line.
 

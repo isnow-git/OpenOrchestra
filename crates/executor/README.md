@@ -1,6 +1,6 @@
 # openorchestra-executor
 
-DAG executor with parallelism, retries, and budget enforcement for [OpenOrchestra](https://github.com/isnow/openorchestra).
+DAG executor with parallelism, retries, and budget enforcement for [OpenOrchestra](https://github.com/isnow-git/openorchestra).
 
 ## Status
 
