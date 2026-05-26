@@ -249,6 +249,39 @@ mod tests {
     }
 
     #[test]
+    fn token_usage_addassign_accumulates_across_loop() {
+        // Property-style: 1000 separate AddAssign calls must equal the
+        // multiplied sum, regardless of intermediate state.
+        let mut total = TokenUsage::default();
+        let step = TokenUsage {
+            prompt_tokens: 7,
+            completion_tokens: 3,
+        };
+        for _ in 0..1_000 {
+            total += step;
+        }
+        assert_eq!(total.prompt_tokens, 7_000);
+        assert_eq!(total.completion_tokens, 3_000);
+        assert_eq!(total.total(), 10_000);
+    }
+
+    #[test]
+    fn cost_as_usd_f64_round_trips_small_amounts() {
+        // Small amounts that fit cleanly in f64 should round-trip.
+        for micros in [0_u64, 1, 999, 1_000_000, 12_345_678] {
+            let c = Cost::from_micros(micros);
+            let dollars = c.as_usd_f64();
+            let recovered = Cost::from_usd_f64(dollars)
+                .expect("non-negative finite f64 round-trips back to a Cost");
+            assert_eq!(
+                recovered.micros(),
+                micros,
+                "{micros} micros lost precision through f64 round-trip",
+            );
+        }
+    }
+
+    #[test]
     fn cost_sum_of_many_microcents_is_exact() {
         // 1_000_000 separate one-micro-cent calls must sum to exactly 1 USD.
         // A float accumulator would drift; the integer accumulator does not.

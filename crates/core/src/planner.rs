@@ -386,4 +386,26 @@ mod tests {
         let back: StepId = serde_json::from_str(&json).unwrap();
         assert_eq!(back, id);
     }
+
+    #[test]
+    fn plan_round_trips_through_json() {
+        // Build a valid plan, serialize it, deserialize it, and confirm
+        // both the structure and the embedded budget survive the trip.
+        let plan = linear_plan();
+        let json = serde_json::to_string(&plan).expect("plan serializes");
+        let restored: Plan = serde_json::from_str(&json).expect("plan deserializes");
+
+        assert_eq!(restored.steps.len(), plan.steps.len());
+        for (a, b) in restored.steps.iter().zip(plan.steps.iter()) {
+            assert_eq!(a.id, b.id);
+            assert_eq!(a.op, b.op);
+            assert_eq!(a.depends_on, b.depends_on);
+            assert_eq!(a.inputs, b.inputs);
+        }
+        assert_eq!(restored.final_step_id, plan.final_step_id);
+        assert_eq!(restored.budget, plan.budget);
+        // The restored plan still passes validation — proves the wire
+        // shape preserves structural invariants.
+        assert_eq!(restored.validate(), Ok(()));
+    }
 }
