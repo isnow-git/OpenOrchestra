@@ -58,13 +58,12 @@ representative at an online or offline event.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-**<conduct@openorchestra.dev>** (placeholder — replace with your real contact
-email, or open a private GitHub Security Advisory if no dedicated address is
-set up yet).
+Instances of abusive, harassing, or otherwise unacceptable behavior should be
+reported privately through a [GitHub Security Advisory](https://github.com/isnow-git/openorchestra/security/advisories/new).
+Security Advisories are private to the reporter and the maintainers and are
+the canonical confidential channel for this repository.
 
-All complaints will be reviewed and investigated promptly and fairly.
+All reports will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.
