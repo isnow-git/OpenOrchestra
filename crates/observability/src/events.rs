@@ -121,26 +121,19 @@ impl TokenEvent {
 impl CostEvent {
     /// Build a [`CostEvent`] from a `core::Cost` plus context.
     ///
-    /// `core::Cost` stores USD; we convert to micro-USD by multiplying by
-    /// `1_000_000` (saturating to handle pathological inputs without panic).
+    /// `core::Cost` already stores its value as integer micro-cents
+    /// (`1 USD = 1_000_000`), which matches `CostEvent::micro_usd` exactly —
+    /// no scaling or rounding is necessary.
     #[must_use]
     pub fn from_cost(
         provider: impl Into<String>,
         model: impl Into<String>,
         cost: &openorchestra_core::cost::Cost,
     ) -> Self {
-        // Cast is intentional and safe:
-        // - `.max(0.0)` guarantees a non-negative value, ruling out sign loss.
-        // - `.round()` snaps to the nearest integer, avoiding the systematic
-        //   downward bias that plain truncation would introduce when costs
-        //   accumulate across many calls.
-        // - The final `as u64` truncation is a no-op on an already-rounded value.
-        #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
-        let micro_usd = (cost.usd * 1_000_000.0).max(0.0).round() as u64;
         Self {
             provider: provider.into(),
             model: model.into(),
-            micro_usd,
+            micro_usd: cost.micros(),
         }
     }
 }

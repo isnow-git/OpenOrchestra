@@ -10,12 +10,12 @@ use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
 /// Resource cap for a single pipeline run.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Budget {
     /// Maximum total tokens (prompt + completion across all steps).
     pub max_tokens: u64,
-    /// Maximum monetary cost in USD.
-    pub max_cost_usd: f64,
+    /// Maximum monetary cost for the entire run.
+    pub max_cost: Cost,
     /// Maximum wall-clock time for the entire pipeline run.
     #[serde(with = "duration_secs")]
     pub max_duration: Duration,
@@ -28,7 +28,8 @@ impl Budget {
     pub const fn generous() -> Self {
         Self {
             max_tokens: 100_000,
-            max_cost_usd: 1.0,
+            // 1.00 USD expressed as 1_000_000 micro-cents.
+            max_cost: Cost::from_micros(1_000_000),
             max_duration: Duration::from_secs(60),
         }
     }
@@ -36,9 +37,7 @@ impl Budget {
     /// Whether the given accumulated usage and cost still fit in this budget.
     #[must_use]
     pub fn allows(&self, usage: TokenUsage, cost: Cost, elapsed: Duration) -> bool {
-        usage.total() <= self.max_tokens
-            && cost.usd <= self.max_cost_usd
-            && elapsed <= self.max_duration
+        usage.total() <= self.max_tokens && cost <= self.max_cost && elapsed <= self.max_duration
     }
 }
 
@@ -54,5 +53,77 @@ mod duration_secs {
     pub fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Duration, D::Error> {
         let secs = u64::deserialize(d)?;
         Ok(Duration::from_secs(secs))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn baseline() -> Budget {
+        Budget {
+            max_tokens: 1_000,
+            max_cost: Cost::from_micros(500_000),
+            max_duration: Duration::from_secs(10),
+        }
+    }
+
+    #[test]
+    fn generous_budget_has_sane_defaults() {
+        let b = Budget::generous();
+        assert_eq!(b.max_tokens, 100_000);
+        assert_eq!(b.max_cost, Cost::from_micros(1_000_000));
+        assert_eq!(b.max_duration, Duration::from_secs(60));
+    }
+
+    #[test]
+    fn budget_allows_within_all_axes() {
+        let b = baseline();
+        let usage = TokenUsage {
+            prompt_tokens: 100,
+            completion_tokens: 50,
+        };
+        assert!(b.allows(usage, Cost::from_micros(100), Duration::from_secs(1)));
+    }
+
+    #[test]
+    fn budget_rejects_token_overrun() {
+        let b = baseline();
+        let usage = TokenUsage {
+            prompt_tokens: 800,
+            completion_tokens: 300,
+        };
+        assert!(!b.allows(usage, Cost::ZERO, Duration::ZERO));
+    }
+
+    #[test]
+    fn budget_rejects_cost_overrun() {
+        let b = baseline();
+        let usage = TokenUsage::default();
+        assert!(!b.allows(usage, Cost::from_micros(500_001), Duration::from_secs(1)));
+    }
+
+    #[test]
+    fn budget_rejects_deadline_overrun() {
+        let b = baseline();
+        let usage = TokenUsage::default();
+        assert!(!b.allows(usage, Cost::ZERO, Duration::from_secs(11)));
+    }
+
+    #[test]
+    fn budget_serde_round_trips_through_json() {
+        let b = baseline();
+        let json = serde_json::to_string(&b).unwrap();
+        let restored: Budget = serde_json::from_str(&json).unwrap();
+        assert_eq!(restored, b);
+    }
+
+    #[test]
+    fn budget_duration_serialized_as_integer_seconds() {
+        let b = baseline();
+        let json = serde_json::to_string(&b).unwrap();
+        // `max_duration` should appear as the bare number `10`, not as a
+        // struct, thanks to the custom `duration_secs` serde module.
+        assert!(json.contains("\"max_duration\":10"));
     }
 }
