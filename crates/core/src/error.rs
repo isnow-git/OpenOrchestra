@@ -32,22 +32,28 @@ use thiserror::Error;
 
 /// The root error type for the OpenOrchestra workspace.
 ///
-/// Variants split into two shapes:
+/// Variants split into three shapes:
 ///
 /// - **Source-bearing variants** (`Provider`, `Retrieval`, `Cache`,
 ///   `Planner`, `Executor`) wrap the underlying failure as a boxed
 ///   `std::error::Error`. The category is in the variant; the cause is
 ///   reachable via [`std::error::Error::source`].
-/// - **Descriptive variants** (`BudgetExceeded`, `Config`, `Internal`)
-///   carry a `String` because the underlying condition is a description,
-///   not another error type. `BudgetExceeded` will be refined into a
-///   typed enum in a follow-up; `Config` and `Internal` stay descriptive.
+/// - **Typed variant** (`BudgetExceeded`) carries a
+///   [`BudgetViolation`](crate::budget::BudgetViolation), which itself
+///   names the axis (tokens / cost / deadline) and the limit and observed
+///   values. Built from `?` via `#[from]`.
+/// - **Descriptive variants** (`Config`, `Internal`) carry a `String`
+///   because the underlying condition is a description (missing env var,
+///   catch-all), not another error type.
 #[derive(Debug, Error)]
 pub enum OrchestratorError {
     /// The configured budget (tokens, latency, or currency) was exceeded
-    /// during execution.
-    #[error("budget exceeded: {0}")]
-    BudgetExceeded(String),
+    /// during execution. The typed
+    /// [`BudgetViolation`](crate::budget::BudgetViolation) variant
+    /// identifies which axis tripped and carries both the limit and the
+    /// observed value.
+    #[error(transparent)]
+    BudgetExceeded(#[from] crate::budget::BudgetViolation),
 
     /// A provider call failed (network, timeout, malformed response, etc.).
     /// The underlying error is reachable through
@@ -233,9 +239,27 @@ mod tests {
         assert!(OrchestratorError::Internal("boom".into())
             .source()
             .is_none());
-        assert!(OrchestratorError::BudgetExceeded("too much".into())
-            .source()
-            .is_none());
+    }
+
+    #[test]
+    fn budget_violation_propagates_through_question_mark() {
+        // `OrchestratorError` accepts a `BudgetViolation` via `#[from]`, so
+        // executor-level code can `?`-propagate a violation produced by
+        // `Budget::check`.
+        fn step_check() -> Result<()> {
+            Err(crate::budget::BudgetViolation::TokensExceeded {
+                limit: 100,
+                actual: 250,
+            })?
+        }
+
+        let err = step_check().unwrap_err();
+        assert!(matches!(err, OrchestratorError::BudgetExceeded(_)));
+        // `#[error(transparent)]` forwards Display to the inner violation.
+        assert_eq!(
+            err.to_string(),
+            "token budget exceeded: limit 100, actual 250"
+        );
     }
 
     #[test]
