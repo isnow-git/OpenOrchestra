@@ -14,7 +14,7 @@ Route prompts intelligently between local models (Ollama) and cloud providers (A
 
 [Architecture](docs/architecture/overview.md) ·
 [Roadmap](docs/roadmap.md) ·
-[Examples](examples/) ·
+[Examples](crates/examples/examples/) ·
 [ADRs](docs/adr/)
 
 </div>
@@ -56,7 +56,7 @@ The goal is not to be the easiest LLM library. The goal is to be the one you rea
 - Docker & Docker Compose (for Redis, Qdrant, Postgres)
 - One of the following:
   - **[Ollama](https://ollama.com)** installed locally (recommended, fully offline) — `ollama pull llama3.1:8b`
-  - **An API key** for a cloud provider (Anthropic, OpenAI) — see [docs/providers.md](docs/providers.md)
+  - **An API key** for a cloud provider (Anthropic, OpenAI) — see [docs/providers/index.md](docs/providers/index.md)
 
 ### Run the example
 
@@ -78,14 +78,7 @@ cargo run --example 01_summarize_minimal
 
 You should see a summarization pipeline execute end-to-end, with per-step token usage, latency, and (where applicable) cost printed to stdout.
 
-To explore more capabilities:
-
-```bash
-cargo run --example 02_rag_qa              # retrieval-augmented Q&A
-cargo run --example 03_multi_provider      # route between Ollama and cloud providers
-cargo run --example 04_custom_pipeline     # build your own DAG
-cargo run --example 05_actix_server        # expose the pipeline over HTTP
-```
+Additional examples (RAG, multi-provider routing, custom DAG, HTTP exposition) will land alongside the Phase 1 issues that introduce the providers, router, and executor. See [docs/roadmap.md](docs/roadmap.md) for the planned set.
 
 ---
 
