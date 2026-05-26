@@ -12,15 +12,15 @@ use std::ops::{Add, AddAssign};
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TokenUsage {
     /// Tokens in the prompt (input).
-    pub prompt_tokens: u32,
+    pub prompt_tokens: u64,
     /// Tokens in the completion (output).
-    pub completion_tokens: u32,
+    pub completion_tokens: u64,
 }
 
 impl TokenUsage {
     /// Total tokens consumed by this call (prompt + completion).
     #[must_use]
-    pub const fn total(&self) -> u32 {
+    pub const fn total(&self) -> u64 {
         self.prompt_tokens + self.completion_tokens
     }
 }
