@@ -11,3 +11,6 @@ pub mod anthropic;
 
 #[cfg(feature = "openai")]
 pub mod openai;
+
+#[cfg(feature = "mock")]
+pub mod mock;

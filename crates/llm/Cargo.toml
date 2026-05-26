@@ -26,8 +26,13 @@ ollama = []
 anthropic = []
 openai = []
 
+# Deterministic in-process provider for tests, demos, and offline
+# development. Returns canned responses and records the requests it
+# received; no network, no LLM round-trip.
+mock = []
+
 # Convenience feature that enables all providers.
-all-providers = ["ollama", "anthropic", "openai"]
+all-providers = ["ollama", "anthropic", "openai", "mock"]
 
 [dependencies]
 openorchestra-core.workspace = true
@@ -42,6 +47,7 @@ url.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
+tokio-test.workspace = true
 pretty_assertions.workspace = true
 wiremock.workspace = true
 
