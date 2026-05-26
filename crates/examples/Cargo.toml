@@ -12,7 +12,9 @@ publish = false
 [dependencies]
 openorchestra-core.workspace = true
 openorchestra-planner.workspace = true
-openorchestra-llm.workspace = true
+# Enable the `mock` feature so the offline example below can use
+# `MockProvider`. Real production binaries should not enable `mock`.
+openorchestra-llm = { workspace = true, features = ["mock"] }
 openorchestra-retrieval.workspace = true
 openorchestra-cache.workspace = true
 openorchestra-executor.workspace = true
