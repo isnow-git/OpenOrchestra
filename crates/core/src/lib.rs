@@ -13,6 +13,7 @@
 //! - [`cost`] — token usage and currency cost accounting
 //! - [`budget`] — budget enforcement primitives
 //! - [`provider`] — the [`Provider`](provider::Provider) trait that LLM clients implement
+//! - [`pricing`] — the [`Pricing`](pricing::Pricing) trait for per-(provider, model) rates
 //! - [`retriever`] — the [`Retriever`](retriever::Retriever) trait for RAG implementations
 //! - [`cache`] — the [`Cache`](cache::Cache) trait for caching layers
 //! - [`planner`] — types for plans, steps, and DAGs
@@ -48,6 +49,7 @@ pub mod error;
 pub mod ids;
 pub mod message;
 pub mod planner;
+pub mod pricing;
 pub mod provider;
 pub mod retriever;
 

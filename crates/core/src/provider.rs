@@ -15,7 +15,7 @@
 //!
 //! [ADR-0002]: https://github.com/isnow-git/openorchestra/blob/main/docs/adr/0002-multi-provider-llm-abstraction.md
 
-use crate::cost::{Cost, TokenUsage};
+use crate::cost::TokenUsage;
 use crate::message::Message;
 use crate::Result;
 use async_trait::async_trait;
@@ -39,15 +39,22 @@ pub struct CompletionRequest {
 }
 
 /// Result of a completion call.
+///
+/// The response intentionally does **not** carry a `Cost`. Pricing is a
+/// separate concern owned by the [`Pricing`](crate::pricing::Pricing)
+/// trait: providers report `(usage, model)`, and the executor (or any
+/// other consumer that cares) consults a [`Pricing`](crate::pricing::Pricing)
+/// implementation to turn that into a [`Cost`](crate::cost::Cost). This
+/// keeps provider implementations free of per-token rate tables that drift
+/// month over month.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CompletionResponse {
     /// The generated text.
     pub content: String,
     /// Token usage reported by the provider.
     pub usage: TokenUsage,
-    /// Monetary cost computed from the provider's pricing.
-    pub cost: Cost,
-    /// Model identifier as reported by the provider.
+    /// Model identifier as reported by the provider. Pair this with
+    /// [`Provider::name`] when looking up a per-(provider, model) rate.
     pub model: String,
 }
 
