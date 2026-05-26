@@ -22,6 +22,7 @@ If you are new to the project, the recommended reading order is:
 7. [ADR-0006 — Decouple cost computation from Provider response](0006-decouple-cost-from-provider-response.md) — pricing lives outside providers
 8. [ADR-0007 — Structure of `OrchestratorError`](0007-orchestrator-error-shape.md) — three-shape convention for the root error type
 9. [ADR-0008 — Two-tier tool invocation](0008-two-tier-tool-invocation.md) — orchestrator-side rules default, agentic fallback
+10. [ADR-0009 — Validation gate criteria for entering Phase 2](0009-validation-gate-for-phase-2.md) — quantitative + qualitative bar for Phase 1.5 → Phase 2
 
 ## Index
 
@@ -36,6 +37,7 @@ If you are new to the project, the recommended reading order is:
 | 0006 | [Decouple cost computation from Provider response](0006-decouple-cost-from-provider-response.md) | Accepted | 2026-05-26 |
 | 0007 | [Structure of `OrchestratorError`](0007-orchestrator-error-shape.md) | Accepted | 2026-05-26 |
 | 0008 | [Two-tier tool invocation](0008-two-tier-tool-invocation.md) | Accepted | 2026-05-26 |
+| 0009 | [Validation gate criteria for entering Phase 2](0009-validation-gate-for-phase-2.md) | Accepted | 2026-05-26 |
 
 ## Process
 
