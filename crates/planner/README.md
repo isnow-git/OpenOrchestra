@@ -2,22 +2,69 @@
 
 Intent classification and DAG plan generation for [OpenOrchestra](https://github.com/isnow-git/openorchestra).
 
-This crate turns a raw user prompt into a structured [`Plan`](https://docs.rs/openorchestra-core/latest/openorchestra_core/planner/struct.Plan.html) — a directed acyclic graph of steps that the executor can run.
+This crate turns a raw user prompt into a structured [`Plan`](https://docs.rs/openorchestra-core) — a directed acyclic graph of steps that the executor can run. Plans always pass [`Plan::validate`] before they leave the planner, so the executor can trust their structural invariants.
 
-## Two planning modes
+## How a prompt becomes a plan
 
-- **Template planner** (the default and primary mode) — maps an inferred intent to a hardcoded plan template. Deterministic, debuggable, free.
-- **Dynamic planner** (later phases) — asks an LLM to emit a plan as JSON. More flexible, more expensive, harder to debug.
+```text
+user prompt
+   ↓
+IntentClassifier   ← KeywordClassifier (Phase 1)
+   ↓
+Intent             ← Summarize | Unknown
+   ↓
+TemplatePlanner    ← maps Intent to a hardcoded plan template
+   ↓
+Plan               ← validated, ready for the executor
+```
 
-## Intent classification cascade
+Phase 1 ships exactly two intents — `Summarize` and `Unknown`. Both produce a two-step plan: `load_input` followed by `llm.complete`. The summarize template wraps the user's text in a "Summarize the following text" prompt; the unknown template passes the prompt through verbatim with a generic system message.
 
-The intent classifier proceeds through three tiers and stops at the first confident answer:
+## Operation names
 
-1. **Regex / keyword matching** — handles common prefixes (`summarize`, `translate`, …).
-2. **Embedding similarity** — small local embedding model, compared against a curated set of intent exemplars.
-3. **LLM fallback** — used only when the first two tiers are ambiguous.
+Plan steps reference operations by stable string identifiers exported from the crate root, so the executor and the planner agree on the contract without typo drift:
 
-See the [architecture overview](../../docs/architecture/overview.md) for the full design.
+| Constant | Wire value | Meaning |
+|---|---|---|
+| [`OP_LOAD_INPUT`] | `"load_input"` | The executor copies the request prompt into the step's output slot. No I/O, no LLM call. |
+| [`OP_LLM_COMPLETE`] | `"llm.complete"` | The executor sends the step's `prompt` and `system_prompt` to the router, records token usage in the cost ledger, returns the response. |
+
+## Intent classification cascade (planned)
+
+| Tier | Implementation | Status |
+|---|---|---|
+| 1 | Keyword / regex substring matching | ✅ `KeywordClassifier` (Phase 1) |
+| 2 | Embedding similarity against curated intent exemplars | 🚧 planned (Phase 2, via `candle`) |
+| 3 | LLM-based fallback for ambiguous prompts | 🚧 planned (Phase 3) |
+| 4 | Learned classifier fine-tuned on traffic | 🚧 planned (Phase 4) |
+
+The [`IntentClassifier`] trait is the seam — every tier above plugs in through it without touching the rest of the planner.
+
+## Why orchestrator-side, not agentic
+
+This crate implements the orchestrator-side (Tier 1) path of OpenOrchestra's two-tier strategy. The classifier and the templates pick deterministic steps **before** any LLM call; the LLM never decides what tool to invoke. See [ADR-0008](../../docs/adr/0008-two-tier-tool-invocation.md) for the rationale.
+
+## Example
+
+```rust,no_run
+use openorchestra_core::planner::Planner;
+use openorchestra_planner::TemplatePlanner;
+
+# tokio_test::block_on(async {
+let planner = TemplatePlanner::new();
+let plan = planner
+    .plan("Please summarize the following article: ...")
+    .await
+    .expect("plan validates by construction");
+
+assert_eq!(plan.steps.len(), 2);
+assert_eq!(plan.final_step_id.as_str(), "llm_complete");
+# });
+```
+
+## Status
+
+Phase 1 complete: keyword classifier, summarize + unknown templates, plan validation. See the [roadmap](../../docs/roadmap.md) for the upgrade path.
 
 ## License
 

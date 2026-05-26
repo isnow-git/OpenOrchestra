@@ -23,6 +23,7 @@ tracing.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+tokio-test.workspace = true
 pretty_assertions.workspace = true
 
 [lints]
