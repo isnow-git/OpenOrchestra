@@ -262,7 +262,7 @@ OpenOrchestra is in active development. APIs and on-disk formats may change betw
 | Ollama provider implementation | ✅ Done ([#6](https://github.com/isnow-git/openorchestra/issues/6)) |
 | Anthropic / OpenAI provider implementations | ⏳ Planned ([#7](https://github.com/isnow-git/openorchestra/issues/7), [#8](https://github.com/isnow-git/openorchestra/issues/8)) |
 | Template-based planner | ✅ Done ([#10](https://github.com/isnow-git/openorchestra/issues/10)) |
-| Cost-aware router (Ollama vs cloud) | ⏳ Planned ([#9](https://github.com/isnow-git/openorchestra/issues/9)) |
+| Cost-aware router (Ollama vs cloud) | 🔄 In progress ([#9](https://github.com/isnow-git/openorchestra/issues/9)) — Phase 1 ships `First` and `PreferLocal`; per-token pricing-aware routing is Phase 3 |
 | Minimal executor | ⏳ Planned ([#11](https://github.com/isnow-git/openorchestra/issues/11)) |
 | First end-to-end example | ⏳ Planned ([#13](https://github.com/isnow-git/openorchestra/issues/13)) |
 
