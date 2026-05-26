@@ -116,10 +116,13 @@ Phase 1 must produce a working pipeline first.
 
 ### Why not in Phase 4
 
-A polished UI is the single biggest portfolio amplifier this project
-will have. Saving it for "the end" — which may be six months away —
-forfeits that value during the period when it matters most. Phase 1.5
-delivers the UI as soon as it can show something meaningful.
+A web UI is the fastest way to make the routing and cost story tangible:
+hand-running examples on the CLI tells you whether the pipeline works,
+but a live observability panel with streaming output is what makes the
+decisions inspectable in real time. The same UI also doubles as a
+debugging tool while Phase 2 retrieval is built, so the value compounds.
+Saving it for "the end" forfeits both of those benefits during the
+phases when they matter most.
 
 ---
 

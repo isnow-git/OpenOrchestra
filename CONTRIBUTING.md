@@ -2,7 +2,7 @@
 
 Thank you for your interest in OpenOrchestra. This document describes how to set up your environment, propose changes, and follow the project's conventions.
 
-This is a learning and portfolio project. Bug reports, design questions, and architectural critique are all welcome — even more than feature requests.
+Bug reports, design questions, and architectural critique are welcome alongside feature requests.
 
 ---
 

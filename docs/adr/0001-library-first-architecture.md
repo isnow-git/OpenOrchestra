@@ -13,13 +13,13 @@ how the project is consumed, and what kind of stability guarantees are made.
 
 Three forces are in tension:
 
-- **Portfolio signal**: an LLM orchestration *library* is rarer and more
-  impressive than yet another chatbot binary. Demonstrating library design
-  discipline (clean APIs, generics, traits, feature flags) is the higher-
-  value signal.
-- **Demo-ability**: a library alone is hard to demonstrate without something
-  that calls it. Recruiters who clone the repo expect to be able to *run*
-  something.
+- **API discipline**: an LLM orchestration *library* forces clean public
+  surfaces — typed traits, feature flags, explicit dependency boundaries —
+  that an internal-only binary architecture lets slide. The library shape
+  is the one that produces the design feedback the project benefits from.
+- **Demo-ability**: a library alone is hard to demonstrate without
+  something that calls it. Anyone cloning the repo expects to be able to
+  *run* something concrete, not just read trait definitions.
 - **Scope discipline**: building both a polished binary AND a polished
   library doubles the work and dilutes both. Phase 1 must converge fast.
 
@@ -38,11 +38,11 @@ but only after the library APIs are stable.
 - **A library forces good API design.** When the only consumer is your own
   binary, it is easy to leak implementation details across module
   boundaries. When the consumer is an unknown future user, every public
-  type and trait must be deliberate. This discipline is the most valuable
-  technical signal a portfolio can carry.
+  type and trait must be deliberate. This discipline is the design property
+  the library shape is chosen for.
 - **Examples replace a default binary.** A well-organized `examples/`
   directory (one per scenario: minimal pipeline, RAG, multi-provider,
-  custom DAG, HTTP server) gives recruiters something to *run* without
+  custom DAG, HTTP server) gives readers something to *run* without
   requiring a separate application crate.
 - **Composability is the product.** Users of OpenOrchestra should be able
   to take the `cache` crate without the `executor`, or replace the
@@ -65,9 +65,9 @@ but only after the library APIs are stable.
 - **Cons**: Encourages a monolith. APIs across modules become informal.
   No way to consume parts of the project independently. Defeats the
   purpose of demonstrating library design.
-- **Why rejected**: The portfolio signal of a clean library design is
-  worth more than the convenience of `cargo run`. Recruiters running
-  `cargo run --example 01_summarize_minimal` get the same convenience.
+- **Why rejected**: The API discipline of a clean library design is
+  worth more than the convenience of `cargo run`. Anyone running
+  `cargo run --example 01_summarize_minimal` gets the same convenience.
 
 ### Option B: Hybrid from day one (`crates/` + `apps/cli` + `apps/server`)
 

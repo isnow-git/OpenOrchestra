@@ -254,7 +254,7 @@ For more complete examples — including custom retrieval, custom routers, and H
 
 ## Project status
 
-OpenOrchestra is a **work-in-progress portfolio and learning project**. It is built in public to demonstrate engineering practices around LLM systems, not to compete with established frameworks.
+OpenOrchestra is in active development. APIs and on-disk formats may change between phases; see the roadmap for what is in scope when.
 
 **Current phase:** Phase 1 — Foundations. See the [GitHub Project board](https://github.com/isnow-git/openorchestra/projects) and [milestones](https://github.com/isnow-git/openorchestra/milestones) for live progress.
 
@@ -298,20 +298,10 @@ See [docs/adr/](docs/adr/) for the full set of architecture decisions and their 
 
 ## Contributing
 
-Contributions, ideas, and critique are welcome. This is a learning project as much as it is a software project, so questions and suggestions are especially valued.
-
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+Contributions, ideas, and critique are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, and follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 
 ## License
 
 OpenOrchestra is released under the [MIT License](LICENSE). You are free to use, modify, and distribute it, including for commercial purposes, provided you retain the copyright notice.
-
----
-
-## About
-
-Built by **Simon Villers** ([@isnow-git](https://github.com/isnow-git)) as part of an ongoing exploration of LLM systems engineering.
-
-This project is part of my portfolio. If you are a recruiter or engineer interested in discussing the design choices, I am happy to walk through them — feel free to open an issue or reach out on [LinkedIn](https://www.linkedin.com/in/simon-villers/).
