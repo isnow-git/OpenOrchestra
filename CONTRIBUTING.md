@@ -28,7 +28,7 @@ There are several useful ways to help, beyond writing code:
 
 ### Prerequisites
 
-- **Rust** 1.75 or newer (install via [rustup](https://rustup.rs))
+- **Rust** 1.94 or newer (pinned via [`rust-toolchain.toml`](rust-toolchain.toml); installed automatically by [rustup](https://rustup.rs) on first `cargo` invocation)
 - **Docker** and **Docker Compose** (for Redis, Qdrant, and other local services)
 - **[Ollama](https://ollama.com)** for the default local provider (recommended for development — most examples and integration tests assume it is available)
 - **Git** with your real name and email configured
