@@ -251,19 +251,20 @@ OpenOrchestra is in active development. APIs and on-disk formats may change betw
 
 **Current phase:** Phase 1 — Foundations. See the [GitHub Project board](https://github.com/isnow-git/openorchestra/projects) and [milestones](https://github.com/isnow-git/openorchestra/milestones) for live progress.
 
-**Phase 1 progress** _(updated as each milestone closes)_
+**Phase 1 progress** _(snapshot — the [project board](https://github.com/isnow-git/openorchestra/projects) is the live source of truth)_
 
 | Component | Status |
 |---|---|
 | Repository scaffolding | ✅ Done |
-| Workspace structure & core types | 🔄 In progress |
-| Provider trait abstraction | ⏳ Planned |
-| Ollama provider implementation | ⏳ Planned |
-| Anthropic / OpenAI provider implementations | ⏳ Planned |
-| Template-based planner | ⏳ Planned |
-| Cost-aware router (Ollama vs cloud) | ⏳ Planned |
-| Minimal executor | ⏳ Planned |
-| First end-to-end example | ⏳ Planned |
+| Workspace structure & core types | ✅ Done |
+| Observability foundations | ✅ Done ([#30](https://github.com/isnow-git/openorchestra/pull/30)) |
+| Provider trait abstraction | 🔄 In progress |
+| Ollama provider implementation | ⏳ Planned ([#6](https://github.com/isnow-git/openorchestra/issues/6)) |
+| Anthropic / OpenAI provider implementations | ⏳ Planned ([#7](https://github.com/isnow-git/openorchestra/issues/7), [#8](https://github.com/isnow-git/openorchestra/issues/8)) |
+| Template-based planner | ⏳ Planned ([#10](https://github.com/isnow-git/openorchestra/issues/10)) |
+| Cost-aware router (Ollama vs cloud) | ⏳ Planned ([#9](https://github.com/isnow-git/openorchestra/issues/9)) |
+| Minimal executor | ⏳ Planned ([#11](https://github.com/isnow-git/openorchestra/issues/11)) |
+| First end-to-end example | ⏳ Planned ([#13](https://github.com/isnow-git/openorchestra/issues/13)) |
 
 **What does NOT work yet:** semantic caching, hybrid retrieval, multi-provider routing, distributed execution. These are scheduled for later phases.
 
