@@ -15,6 +15,8 @@ categories.workspace = true
 
 [dependencies]
 openorchestra-core.workspace = true
+openorchestra-llm.workspace = true
+openorchestra-planner.workspace = true
 async-trait.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -24,7 +26,13 @@ tracing.workspace = true
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
+tokio-test.workspace = true
 pretty_assertions.workspace = true
+# `mock` feature on llm is needed for the executor's tests; the
+# production `[dependencies]` block above stays feature-free so
+# downstream consumers don't accidentally compile the mock into their
+# release builds.
+openorchestra-llm = { workspace = true, features = ["mock"] }
 
 [lints]
 workspace = true
