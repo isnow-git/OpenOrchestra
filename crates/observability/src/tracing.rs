@@ -1,6 +1,6 @@
 //! Low-level tracing subscriber installation.
 //!
-//! Most callers should use [`crate::init`] instead, which sets up tracing
+//! Most callers should use [`crate::init()`] instead, which sets up tracing
 //! and metrics together with sensible defaults. Use this module directly
 //! only when you need to compose a custom subscriber stack.
 

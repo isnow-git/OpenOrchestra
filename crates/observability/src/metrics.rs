@@ -4,7 +4,7 @@
 //! recorder yourself (Prometheus, custom backend, etc.). When no recorder
 //! is installed, the `metrics` crate uses a built-in no-op fallback with
 //! near-zero overhead, so calls like `metrics::counter!` are always safe
-//! even before [`crate::init`] is called.
+//! even before [`crate::init()`] is called.
 //!
 //! This module currently exposes only a marker error type, kept here so
 //! that future helpers (e.g. install-once guards, dispatcher wrappers)

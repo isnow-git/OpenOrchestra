@@ -12,9 +12,9 @@
 //! - [`ids`] — strongly-typed identifiers ([`RequestId`], [`TraceId`])
 //! - [`cost`] — token usage and currency cost accounting
 //! - [`budget`] — budget enforcement primitives
-//! - [`provider`] — the [`Provider`] trait that LLM clients implement
-//! - [`retriever`] — the [`Retriever`] trait for RAG implementations
-//! - [`cache`] — the [`Cache`] trait for caching layers
+//! - [`provider`] — the [`Provider`](provider::Provider) trait that LLM clients implement
+//! - [`retriever`] — the [`Retriever`](retriever::Retriever) trait for RAG implementations
+//! - [`cache`] — the [`Cache`](cache::Cache) trait for caching layers
 //! - [`planner`] — types for plans, steps, and DAGs
 //! - [`message`] — chat-style messages and roles
 //!
