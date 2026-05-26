@@ -45,8 +45,7 @@ The policy is reviewed on each Rust release. Bumping the pin requires:
 - **Toolchain = MSRV simplifies CI and contributor experience.** Tracking
   a separate, lower MSRV would require a second CI job that builds with
   the older toolchain, plus discipline to avoid features added since.
-  For a portfolio project with no production downstream consumers, that
-  cost is not justified.
+  Without external downstream consumers today, that cost is not justified.
 - **`rust-toolchain.toml` is enforced by `rustup`.** When a contributor
   clones the repo and runs `cargo build`, rustup downloads the pinned
   toolchain automatically. There is no "wrong version" failure mode.
@@ -86,9 +85,10 @@ The policy is reviewed on each Rust release. Bumping the pin requires:
   (`serde`, `tokio` track formal MSRVs).
 - **Cons**: Requires a second CI job, restraint to avoid newer features,
   and active testing against the older toolchain. Significant overhead.
-- **Why rejected**: OpenOrchestra has no downstream consumers yet. When
-  it does — and if MSRV becomes a real concern — this ADR will be
-  superseded with a formal MSRV policy.
+- **Why rejected**: OpenOrchestra does not yet commit to a stability
+  contract for downstream consumers. When that changes — and if MSRV
+  becomes a real concern — this ADR will be superseded with a formal
+  MSRV policy.
 
 ### Option D: No pin, let `rustup` default decide
 

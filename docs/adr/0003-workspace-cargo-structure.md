@@ -88,7 +88,7 @@ workspace root `Cargo.toml` and inherited via `version.workspace = true`,
 - **Pros**: Maximum decoupling. `core` becomes a contract-only crate.
 - **Cons**: Forces synchronized releases across multiple repositories.
   Issue tracking, CI, dependency updates all multiply. Massive overhead
-  for a portfolio project.
+  for the project's current scale.
 - **Why rejected**: Overkill. A single workspace with separate published
   crates achieves the same decoupling at a fraction of the operational
   cost.

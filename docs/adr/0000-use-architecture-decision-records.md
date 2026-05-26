@@ -6,19 +6,18 @@
 
 ## Context and problem statement
 
-OpenOrchestra is being built in public as a portfolio project, with significant
-architectural decisions being made early — the library-first stance, the
-multi-provider LLM abstraction, the workspace structure, the toolchain policy.
-Each of these decisions has alternatives that were seriously considered and
-specific reasons for being chosen. Without a record of those reasons, three
-problems will appear:
+OpenOrchestra is committing to several significant architectural decisions
+early — the library-first stance, the multi-provider LLM abstraction, the
+workspace structure, the toolchain policy. Each of these decisions has
+alternatives that were seriously considered and specific reasons for being
+chosen. Without a record of those reasons, three problems will appear:
 
 - Future contributors (including the author six months later) will not know
   why a given choice was made, will be tempted to reverse it on a whim, or
   will redo the same analysis from scratch.
-- Reviewers and recruiters reading the repository will see *what* was built
-  but not *how it was reasoned about*, missing the most valuable signal a
-  portfolio can provide.
+- New readers of the repository will see *what* was built but not *how it
+  was reasoned about*, losing the most useful context for proposing
+  extensions or challenging the design.
 - Decisions made implicitly tend to drift. Without an explicit record, the
   project's stated design can diverge silently from its actual behavior.
 
@@ -86,12 +85,12 @@ and "Consequences" sections.
 
 - **Pros**: Extremely concise (Context / Decision / Consequences only),
   the canonical and most-recognized template.
-- **Cons**: Too minimal for a portfolio project. The lack of an
-  "Alternatives considered" section means the reasoning is opaque to
-  outside readers — they see what was chosen but not what was rejected.
+- **Cons**: The lack of an "Alternatives considered" section means the
+  reasoning is opaque to outside readers — they see what was chosen but
+  not what was rejected.
 - **Why rejected**: The format is optimized for internal team use where
-  context is shared. For a public project demonstrating engineering
-  thinking, more structure helps.
+  context is shared. For an open codebase whose contributors lack that
+  shared context, the extra structure pays for itself.
 
 ## Consequences
 
@@ -101,8 +100,9 @@ and "Consequences" sections.
   philosophy before touching the code.
 - Architectural drift is detectable: if the code stops matching an ADR,
   the ADR must be superseded with a justification.
-- The ADR directory itself becomes a strong portfolio signal — the
-  presence of well-written ADRs is rare in junior/early-career projects.
+- The ADR directory itself becomes a durable record of architectural
+  reasoning, available to any future maintainer or contributor without
+  context loss.
 
 ### Negative / trade-offs
 
