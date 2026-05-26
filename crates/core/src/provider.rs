@@ -61,10 +61,11 @@ pub struct CompletionResponse {
 /// Contract implemented by every LLM backend.
 ///
 /// Optional capabilities are advertised by also implementing one of the
-/// capability marker traits ([`SupportsStreaming`], [`SupportsToolCalling`],
-/// [`LocalProvider`], ...). A `Box<dyn Provider>` is sufficient for the
-/// uniform routing path; consumers that need a specific capability bound
-/// take a generic parameter `P: Provider + <Capability>` instead.
+/// capability marker traits ([`SupportsStreaming`],
+/// [`SupportsAgenticToolCalling`], [`LocalProvider`], ...). A
+/// `Box<dyn Provider>` is sufficient for the uniform routing path;
+/// consumers that need a specific capability bound take a generic
+/// parameter `P: Provider + <Capability>` instead.
 #[async_trait]
 pub trait Provider: Send + Sync {
     /// Human-readable name for logging and metrics (e.g. `"ollama"`,
@@ -87,12 +88,21 @@ pub trait Provider: Send + Sync {
 /// router code to require streaming-capable providers at compile time.
 pub trait SupportsStreaming: Provider {}
 
-/// Capability marker: provider supports OpenAI-style tool / function calls.
+/// Capability marker: provider supports **agentic** LLM-native tool /
+/// function calling — the model declares which tool to call, the
+/// orchestrator runs it, the model continues with the result, repeat.
 ///
-/// Tool-call request and response shapes will be added to this trait when
-/// the first tool-calling provider lands. The marker exists today so the
-/// abstraction is available to consumers that want to require it.
-pub trait SupportsToolCalling: Provider {}
+/// This is *not* the orchestrator-side tool invocation that
+/// OpenOrchestra defaults to (deterministic local functions invoked
+/// before the LLM call, results stuffed into the prompt). For the
+/// design distinction and the two-tier strategy, see
+/// [ADR-0008](https://github.com/isnow-git/openorchestra/blob/main/docs/adr/0008-two-tier-tool-invocation.md).
+///
+/// Tool-call request and response shapes will be added to this trait
+/// when the first agentic flow ships (Phase 4). The marker exists
+/// today so the abstraction is available to consumers that want to
+/// require it.
+pub trait SupportsAgenticToolCalling: Provider {}
 
 /// Capability marker: provider runs locally, with no network round-trip.
 ///
@@ -135,7 +145,7 @@ mod tests {
 
     impl LocalProvider for LocalBackend {}
 
-    /// Stub cloud provider — implements `Provider + SupportsToolCalling +
+    /// Stub cloud provider — implements `Provider + SupportsAgenticToolCalling +
     /// SupportsStreaming`. The two capability markers can be composed
     /// freely.
     struct CloudBackend;
@@ -151,7 +161,7 @@ mod tests {
         }
     }
 
-    impl SupportsToolCalling for CloudBackend {}
+    impl SupportsAgenticToolCalling for CloudBackend {}
     impl SupportsStreaming for CloudBackend {}
 
     /// Function requiring local execution at compile time.

@@ -36,7 +36,8 @@ use openorchestra_core::{Result, OrchestratorError, RequestId, TraceId};
 ## Notable design choices
 
 - **`Cost` is stored as integer micro-cents** (`1 USD = 1_000_000`). Float-based currency drifts under accumulation — integer math does not. See [ADR-implicit] in PR #56.
-- **Capability traits, not a `Capabilities` struct.** Optional provider features (`SupportsStreaming`, `SupportsToolCalling`, `LocalProvider`) are marker traits extending `Provider`. A router that needs streaming requires it as a trait bound at compile time. See [ADR-0002](../../docs/adr/0002-multi-provider-llm-abstraction.md).
+- **Capability traits, not a `Capabilities` struct.** Optional provider features (`SupportsStreaming`, `SupportsAgenticToolCalling`, `LocalProvider`) are marker traits extending `Provider`. A router that needs streaming requires it as a trait bound at compile time. See [ADR-0002](../../docs/adr/0002-multi-provider-llm-abstraction.md).
+- **Two-tier tool invocation.** Orchestrator-side rules (deterministic, pre-LLM) are the default path; LLM-native agentic tool calling (`SupportsAgenticToolCalling`) is the Phase 4 fallback for queries the classifier cannot route. See [ADR-0008](../../docs/adr/0008-two-tier-tool-invocation.md).
 - **Cost computation is separated from providers.** `CompletionResponse` reports `(content, usage, model)`; the `Pricing` trait turns that into a `Cost`. Providers no longer have to track upstream rate changes. See [ADR-0006](../../docs/adr/0006-decouple-cost-from-provider-response.md).
 - **`OrchestratorError` follows a three-shape convention** — source-bearing for foreign-error chains, typed for in-crate enums callers want to pattern-match (`BudgetExceeded(BudgetViolation)`, `PlanInvalid(PlanError)`), descriptive `String` for human-readable conditions (`Config`). See [ADR-0007](../../docs/adr/0007-orchestrator-error-shape.md).
 

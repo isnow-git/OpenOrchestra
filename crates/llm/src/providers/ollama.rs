@@ -41,8 +41,8 @@ use openorchestra_core::{
     cost::TokenUsage,
     message::Role,
     provider::{
-        CompletionRequest, CompletionResponse, LocalProvider, Provider, SupportsStreaming,
-        SupportsToolCalling,
+        CompletionRequest, CompletionResponse, LocalProvider, Provider, SupportsAgenticToolCalling,
+        SupportsStreaming,
     },
     OrchestratorError, Result,
 };
@@ -238,7 +238,7 @@ impl Provider for Ollama {
 // Capability marker implementations.
 impl LocalProvider for Ollama {}
 impl SupportsStreaming for Ollama {}
-impl SupportsToolCalling for Ollama {}
+impl SupportsAgenticToolCalling for Ollama {}
 
 #[cfg(test)]
 mod tests {
@@ -277,7 +277,7 @@ mod tests {
     // implementing one of these, the test below would fail to compile.
     fn require_local<P: LocalProvider>(_p: &P) {}
     fn require_streaming<P: SupportsStreaming>(_p: &P) {}
-    fn require_tool_calling<P: SupportsToolCalling>(_p: &P) {}
+    fn require_tool_calling<P: SupportsAgenticToolCalling>(_p: &P) {}
 
     #[test]
     fn ollama_advertises_expected_capabilities() {

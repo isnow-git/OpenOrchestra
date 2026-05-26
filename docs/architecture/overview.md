@@ -80,6 +80,17 @@ those subsystems gather it. Each is opaque to the planner: it asks for
 "relevant context up to N tokens" and gets it back, regardless of how
 the retrieval was performed.
 
+The **Tools** stage here is OpenOrchestra's default
+*orchestrator-side* tool invocation path: the planner classifies the
+prompt, the executor runs deterministic local functions (date math,
+lookups, format conversion, etc.) before any LLM call, and stuffs the
+results into the prompt. This is distinct from LLM-native agentic
+tool calling (the model deciding which tool to call mid-loop), which
+is the Phase 4 fallback advertised by the
+[`SupportsAgenticToolCalling`](../../crates/core/src/provider.rs)
+marker trait. See [ADR-0008](../adr/0008-two-tier-tool-invocation.md)
+for the rationale.
+
 **4. LLM Router**
 
 Chooses which provider (and which model on that provider) handles each
