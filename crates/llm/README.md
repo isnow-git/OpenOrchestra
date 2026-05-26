@@ -9,6 +9,7 @@ This crate implements the `Provider` trait (defined in [`openorchestra-core`](..
 | Provider | Status | Feature flag |
 |---|---|---|
 | [Ollama](https://ollama.com) | ✅ implemented — local inference, no API key required | `ollama` (default) |
+| **Mock** | ✅ implemented — deterministic, in-process, for tests and offline development | `mock` |
 | [Anthropic](https://www.anthropic.com) (Claude) | 🚧 skeleton | `anthropic` |
 | [OpenAI](https://openai.com) (GPT) | 🚧 skeleton | `openai` |
 
@@ -49,6 +50,50 @@ is computed externally via the
 [`Pricing`](https://docs.rs/openorchestra-core) trait — local
 inference defaults to `Cost::ZERO` by simply not being registered in
 the pricing table.
+
+### Mock quick start
+
+```rust,no_run
+# #[cfg(feature = "mock")] {
+use openorchestra_core::{
+    cost::TokenUsage,
+    message::Message,
+    provider::{CompletionRequest, Provider},
+};
+use openorchestra_llm::providers::mock::MockProvider;
+
+# tokio_test::block_on(async {
+let provider = MockProvider::new()
+    .returning_text("canned reply")
+    .with_usage(TokenUsage { prompt_tokens: 5, completion_tokens: 2 });
+
+let response = provider
+    .complete(CompletionRequest {
+        messages: vec![Message::user("hi")],
+        max_tokens: None,
+        temperature: None,
+        stop: vec![],
+    })
+    .await
+    .unwrap();
+
+assert_eq!(response.content, "canned reply");
+assert_eq!(provider.call_count(), 1);
+# });
+# }
+```
+
+`MockProvider` is gated behind the `mock` Cargo feature (off by
+default). Enable it from your `Cargo.toml`:
+
+```toml
+[dev-dependencies]
+openorchestra-llm = { path = "...", features = ["mock"] }
+```
+
+Tests, examples, and downstream consumers can construct it with a
+fluent builder API to set canned responses, inject failures, and
+inspect captured requests. No network, no LLM round-trip.
 
 ## Routing
 
