@@ -258,8 +258,8 @@ OpenOrchestra is in active development. APIs and on-disk formats may change betw
 | Repository scaffolding | ✅ Done |
 | Workspace structure & core types | ✅ Done |
 | Observability foundations | ✅ Done ([#30](https://github.com/isnow-git/openorchestra/pull/30)) |
-| Provider trait abstraction | 🔄 In progress |
-| Ollama provider implementation | ⏳ Planned ([#6](https://github.com/isnow-git/openorchestra/issues/6)) |
+| Provider trait abstraction | ✅ Done |
+| Ollama provider implementation | ✅ Done ([#6](https://github.com/isnow-git/openorchestra/issues/6)) |
 | Anthropic / OpenAI provider implementations | ⏳ Planned ([#7](https://github.com/isnow-git/openorchestra/issues/7), [#8](https://github.com/isnow-git/openorchestra/issues/8)) |
 | Template-based planner | ⏳ Planned ([#10](https://github.com/isnow-git/openorchestra/issues/10)) |
 | Cost-aware router (Ollama vs cloud) | ⏳ Planned ([#9](https://github.com/isnow-git/openorchestra/issues/9)) |
