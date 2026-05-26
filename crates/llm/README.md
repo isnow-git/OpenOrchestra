@@ -41,10 +41,14 @@ println!("{}", response.content);
 ```
 
 `Ollama` implements `Provider` plus three capability marker traits:
-`LocalProvider`, `SupportsStreaming`, and `SupportsToolCalling`. Cost is
-computed externally via the [`Pricing`](https://docs.rs/openorchestra-core)
-trait — local inference defaults to `Cost::ZERO` by simply not being
-registered in the pricing table.
+`LocalProvider`, `SupportsStreaming`, and `SupportsAgenticToolCalling`
+(see [ADR-0008](../../docs/adr/0008-two-tier-tool-invocation.md) on
+the distinction between LLM-native agentic tool calling and the
+orchestrator-side tool invocation that is the project's default). Cost
+is computed externally via the
+[`Pricing`](https://docs.rs/openorchestra-core) trait — local
+inference defaults to `Cost::ZERO` by simply not being registered in
+the pricing table.
 
 ## Routing
 
