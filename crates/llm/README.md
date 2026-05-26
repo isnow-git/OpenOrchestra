@@ -97,7 +97,29 @@ inspect captured requests. No network, no LLM round-trip.
 
 ## Routing
 
-The `Router` selects a provider per request based on a configurable strategy: cost-first, latency-first, or capability-required. See the [stage-by-stage walkthrough](../../docs/architecture/overview.md#stage-by-stage-walkthrough) in the architecture overview for how the router fits into the pipeline.
+The `Router` dispatches `complete` calls across registered providers according to a [`RoutingStrategy`](src/router.rs). Phase 1 ships two strategies:
+
+| Strategy | Behavior |
+|---|---|
+| `First` | Always pick the first registered provider, regardless of capability. |
+| `PreferLocal` (default) | Pick the first provider registered through `add_local_provider`; fall back to the first non-local one if no local provider is available. |
+
+Capability awareness is captured at registration time: `RouterBuilder::add_local_provider` requires the type to implement `LocalProvider`, so the `local` flag cannot be forged. A type that only implements `Provider` goes through `add_provider` and is treated as non-local.
+
+```rust,no_run
+use openorchestra_llm::router::{Router, RoutingStrategy};
+use openorchestra_llm::providers::ollama::Ollama;
+
+let ollama = Ollama::new("http://localhost:11434", "llama3.1:8b").expect("valid host");
+let router = Router::builder()
+    .add_local_provider(ollama)
+    .strategy(RoutingStrategy::PreferLocal)
+    .build();
+```
+
+The router itself implements `Provider`, so it can be nested in another router or wired into any consumer that expects a `Provider`.
+
+Per-token cost-aware routing (the old `CostThenQuality` strategy) lands in Phase 3 once the `Pricing` trait is plumbed through the executor and a real cost ledger exists. Until then, `PreferLocal` is the cheapest meaningful default.
 
 ## Status
 
