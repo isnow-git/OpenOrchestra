@@ -32,19 +32,26 @@ use thiserror::Error;
 
 /// The root error type for the OpenOrchestra workspace.
 ///
-/// Variants split into three shapes:
+/// Variants follow the three-shape convention documented in
+/// [ADR-0007](https://github.com/isnow-git/openorchestra/blob/main/docs/adr/0007-orchestrator-error-shape.md).
+/// Each new variant must fit one of the three shapes, picked by the
+/// payload semantics:
 ///
-/// - **Source-bearing variants** (`Provider`, `Retrieval`, `Cache`,
-///   `Planner`, `Executor`) wrap the underlying failure as a boxed
-///   `std::error::Error`. The category is in the variant; the cause is
-///   reachable via [`std::error::Error::source`].
-/// - **Typed variant** (`BudgetExceeded`) carries a
-///   [`BudgetViolation`](crate::budget::BudgetViolation), which itself
-///   names the axis (tokens / cost / deadline) and the limit and observed
-///   values. Built from `?` via `#[from]`.
-/// - **Descriptive variants** (`Config`, `Internal`) carry a `String`
-///   because the underlying condition is a description (missing env var,
-///   catch-all), not another error type.
+/// - **Source-bearing** (`{ #[source] source: BoxedError }`) — the
+///   failure originates in another layer (external crate, sibling
+///   subsystem) and its value is its source chain. Today:
+///   `Provider`, `Retrieval`, `Cache`, `Executor`, `Planner` (runtime
+///   planner failures).
+/// - **Typed** (`#[from] ConcreteError` with `#[error(transparent)]`)
+///   — the failure has a small in-crate enum of distinct cases the
+///   caller wants to pattern-match. Today:
+///   `BudgetExceeded(BudgetViolation)`, `PlanInvalid(PlanError)`.
+/// - **Descriptive `String`** — the failure is, by nature, a
+///   description (missing env var, malformed config value); no source
+///   chain to preserve, no enum cases to switch on. Today: `Config`.
+///
+/// New failure modes choose a shape based on those payload semantics;
+/// see ADR-0007 for the rationale and rejected alternatives.
 #[derive(Debug, Error)]
 pub enum OrchestratorError {
     /// The configured budget (tokens, latency, or currency) was exceeded
@@ -85,15 +92,28 @@ pub enum OrchestratorError {
         source: BoxedError,
     },
 
-    /// The planner produced an invalid plan, or planning itself failed.
-    /// The underlying error is reachable through
+    /// A runtime planner failure (e.g. an LLM call from a dynamic
+    /// planner failed). The underlying error is reachable through
     /// [`std::error::Error::source`].
+    ///
+    /// Structural validation failures from
+    /// [`Plan::validate`](crate::planner::Plan::validate) use
+    /// [`PlanInvalid`](Self::PlanInvalid) instead — they have a typed
+    /// payload the caller may want to pattern-match.
     #[error("planner error")]
     Planner {
         /// The underlying planner error.
         #[source]
         source: BoxedError,
     },
+
+    /// Structural validation of a [`Plan`](crate::planner::Plan)
+    /// failed. The typed
+    /// [`PlanError`](crate::planner::PlanError) variant identifies the
+    /// defect (duplicate ID, unknown reference, missing final step,
+    /// cycle) and the involved step IDs. Built from `?` via `#[from]`.
+    #[error(transparent)]
+    PlanInvalid(#[from] crate::planner::PlanError),
 
     /// The executor failed to run a step.
     /// The underlying error is reachable through
@@ -111,10 +131,6 @@ pub enum OrchestratorError {
     /// to preserve.
     #[error("configuration error: {0}")]
     Config(String),
-
-    /// An unexpected error that does not fit other variants. Use sparingly.
-    #[error("internal error: {0}")]
-    Internal(String),
 }
 
 /// Type alias for the boxed source errors held by `OrchestratorError` variants.
@@ -236,9 +252,6 @@ mod tests {
         assert!(OrchestratorError::Config("missing X".into())
             .source()
             .is_none());
-        assert!(OrchestratorError::Internal("boom".into())
-            .source()
-            .is_none());
     }
 
     #[test]
@@ -260,6 +273,33 @@ mod tests {
             err.to_string(),
             "token budget exceeded: limit 100, actual 250"
         );
+    }
+
+    #[test]
+    fn plan_error_propagates_through_question_mark() {
+        // `?` carries a `PlanError` into `OrchestratorError::PlanInvalid`
+        // — the typed shape per ADR-0007.
+        fn run_validation() -> Result<()> {
+            Err(crate::planner::PlanError::MissingFinalStep(
+                crate::planner::StepId::new("nope"),
+            ))?
+        }
+
+        let err = run_validation().unwrap_err();
+        assert!(matches!(err, OrchestratorError::PlanInvalid(_)));
+        assert_eq!(
+            err.to_string(),
+            "final_step_id nope does not exist among the plan's steps"
+        );
+
+        // Pattern-matching at the top level reaches the inner variant
+        // without `downcast_ref`.
+        if let OrchestratorError::PlanInvalid(crate::planner::PlanError::MissingFinalStep(id)) = err
+        {
+            assert_eq!(id.as_str(), "nope");
+        } else {
+            panic!("expected PlanInvalid(MissingFinalStep)");
+        }
     }
 
     #[test]

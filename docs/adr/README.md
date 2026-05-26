@@ -20,6 +20,7 @@ If you are new to the project, the recommended reading order is:
 5. [ADR-0004 — Rust toolchain version policy](0004-rust-toolchain-version-policy.md) — versioning discipline
 6. [ADR-0005 — Hybrid issue tracking](0005-hybrid-issue-tracking.md) — how the work is tracked on GitHub
 7. [ADR-0006 — Decouple cost computation from Provider response](0006-decouple-cost-from-provider-response.md) — pricing lives outside providers
+8. [ADR-0007 — Structure of `OrchestratorError`](0007-orchestrator-error-shape.md) — three-shape convention for the root error type
 
 ## Index
 
@@ -32,6 +33,7 @@ If you are new to the project, the recommended reading order is:
 | 0004 | [Rust toolchain version policy](0004-rust-toolchain-version-policy.md) | Accepted | 2026-05-25 |
 | 0005 | [Hybrid issue tracking](0005-hybrid-issue-tracking.md) | Accepted | 2026-05-25 |
 | 0006 | [Decouple cost computation from Provider response](0006-decouple-cost-from-provider-response.md) | Accepted | 2026-05-26 |
+| 0007 | [Structure of `OrchestratorError`](0007-orchestrator-error-shape.md) | Accepted | 2026-05-26 |
 
 ## Process
 
