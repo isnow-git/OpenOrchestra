@@ -57,3 +57,80 @@ impl Message {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn user_constructor_sets_role_and_content() {
+        let m = Message::user("hello");
+        assert_eq!(m.role, Role::User);
+        assert_eq!(m.content, "hello");
+    }
+
+    #[test]
+    fn system_constructor_sets_role_and_content() {
+        let m = Message::system("be brief");
+        assert_eq!(m.role, Role::System);
+        assert_eq!(m.content, "be brief");
+    }
+
+    #[test]
+    fn assistant_constructor_sets_role_and_content() {
+        let m = Message::assistant("acknowledged");
+        assert_eq!(m.role, Role::Assistant);
+        assert_eq!(m.content, "acknowledged");
+    }
+
+    #[test]
+    fn constructors_accept_both_str_and_string() {
+        // `impl Into<String>` must work for both common input shapes.
+        let from_str = Message::user("a");
+        let from_string = Message::user(String::from("a"));
+        assert_eq!(from_str, from_string);
+    }
+
+    #[test]
+    fn role_serializes_as_lowercase() {
+        // `#[serde(rename_all = "lowercase")]` is part of the public wire
+        // contract — providers downstream rely on these literals.
+        assert_eq!(serde_json::to_string(&Role::System).unwrap(), "\"system\"");
+        assert_eq!(serde_json::to_string(&Role::User).unwrap(), "\"user\"");
+        assert_eq!(
+            serde_json::to_string(&Role::Assistant).unwrap(),
+            "\"assistant\""
+        );
+        assert_eq!(serde_json::to_string(&Role::Tool).unwrap(), "\"tool\"");
+    }
+
+    #[test]
+    fn role_deserializes_from_lowercase() {
+        let cases: [(&str, Role); 4] = [
+            ("\"system\"", Role::System),
+            ("\"user\"", Role::User),
+            ("\"assistant\"", Role::Assistant),
+            ("\"tool\"", Role::Tool),
+        ];
+        for (json, expected) in cases {
+            let decoded: Role = serde_json::from_str(json).expect("decodes");
+            assert_eq!(decoded, expected, "json {json}");
+        }
+    }
+
+    #[test]
+    fn role_rejects_uppercase_or_unknown_values() {
+        assert!(serde_json::from_str::<Role>("\"User\"").is_err());
+        assert!(serde_json::from_str::<Role>("\"developer\"").is_err());
+    }
+
+    #[test]
+    fn message_round_trips_through_json() {
+        let original = Message::user("ping");
+        let json = serde_json::to_string(&original).unwrap();
+        // The wire shape pins both keys and the lowercase role value.
+        assert_eq!(json, r#"{"role":"user","content":"ping"}"#);
+        let back: Message = serde_json::from_str(&json).unwrap();
+        assert_eq!(back, original);
+    }
+}
