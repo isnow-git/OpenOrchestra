@@ -6,13 +6,45 @@ This crate implements the `Provider` trait (defined in [`openorchestra-core`](..
 
 ## Supported providers
 
-- **[Ollama](https://ollama.com)** (default) — local inference, zero per-request cost. Enabled by the `ollama` feature.
-- **[Anthropic](https://www.anthropic.com)** — Claude family. Enabled by the `anthropic` feature.
-- **[OpenAI](https://openai.com)** — GPT family. Enabled by the `openai` feature.
+| Provider | Status | Feature flag |
+|---|---|---|
+| [Ollama](https://ollama.com) | ✅ implemented — local inference, no API key required | `ollama` (default) |
+| [Anthropic](https://www.anthropic.com) (Claude) | 🚧 skeleton | `anthropic` |
+| [OpenAI](https://openai.com) (GPT) | 🚧 skeleton | `openai` |
 
 Providers are gated behind Cargo features so a workspace consumer that only needs local inference does not pull cloud-provider code at build time.
 
 The crate is consumed in-workspace today via `path = "../llm"`; it is not yet published to crates.io. Publication will be reconsidered once the public API stabilizes (see the [roadmap](../../docs/roadmap.md)).
+
+### Ollama quick start
+
+```rust,no_run
+use openorchestra_core::{
+    message::Message,
+    provider::{CompletionRequest, Provider},
+};
+use openorchestra_llm::providers::ollama::Ollama;
+
+# tokio_test::block_on(async {
+let ollama = Ollama::new("http://localhost:11434", "llama3.1:8b").expect("valid host");
+let response = ollama
+    .complete(CompletionRequest {
+        messages: vec![Message::user("Say hi.")],
+        max_tokens: Some(32),
+        temperature: Some(0.0),
+        stop: vec![],
+    })
+    .await
+    .expect("Ollama daemon reachable");
+println!("{}", response.content);
+# });
+```
+
+`Ollama` implements `Provider` plus three capability marker traits:
+`LocalProvider`, `SupportsStreaming`, and `SupportsToolCalling`. Cost is
+computed externally via the [`Pricing`](https://docs.rs/openorchestra-core)
+trait — local inference defaults to `Cost::ZERO` by simply not being
+registered in the pricing table.
 
 ## Routing
 
