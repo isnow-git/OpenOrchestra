@@ -2,10 +2,24 @@
 //!
 //! Intent classification and DAG plan generation for OpenOrchestra.
 //!
-//! Implementations of [`Planner`](openorchestra_core::planner::Planner) live
-//! here. Phase 1 ships a [`TemplatePlanner`] that maps inferred intents to
-//! hardcoded plan templates; later phases will introduce a dynamic
-//! LLM-driven planner.
+//! Phase 1 ships [`TemplatePlanner`], which routes through a fixed set
+//! of plan templates keyed by [`Intent`]. The intent classifier today
+//! is a [`KeywordClassifier`] using simple substring matching;
+//! embedding-based and LLM-based classifiers are planned for later
+//! phases.
+//!
+//! Plans produced here always pass
+//! [`Plan::validate`](openorchestra_core::planner::Plan::validate), so
+//! the executor can trust the structural invariants without
+//! re-checking.
+//!
+//! ## Operation names
+//!
+//! Plan steps reference operations by stable string identifiers
+//! exported as module constants ([`OP_LLM_COMPLETE`],
+//! [`OP_LOAD_INPUT`], ...). The executor matches on these names; the
+//! planner emits them. Centralizing the strings here prevents typos
+//! from drifting the contract.
 
 #![warn(missing_docs)]
 #![warn(clippy::all)]
@@ -16,16 +30,8 @@
 #![cfg_attr(not(test), warn(clippy::unwrap_used))]
 #![cfg_attr(not(test), warn(clippy::expect_used))]
 
-/// Placeholder for the template-based planner. Implementation lands in phase 1.
-#[derive(Debug, Default)]
-pub struct TemplatePlanner {
-    _private: (),
-}
+pub mod intent;
+pub mod template;
 
-impl TemplatePlanner {
-    /// Create a new template planner with default settings.
-    #[must_use]
-    pub const fn new() -> Self {
-        Self { _private: () }
-    }
-}
+pub use intent::{Intent, IntentClassifier, KeywordClassifier};
+pub use template::{TemplatePlanner, OP_LLM_COMPLETE, OP_LOAD_INPUT};
