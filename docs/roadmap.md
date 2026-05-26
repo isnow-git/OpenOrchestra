@@ -1,12 +1,21 @@
 # Roadmap
 
-OpenOrchestra is built in four explicit phases. Each phase has a clear
+OpenOrchestra is built in six explicit phases. Each phase has a clear
 deliverable, a defined scope, and — crucially — an *out-of-scope* section
 that documents what is deliberately deferred.
 
 The phases are sequential. Each builds on the foundations of the previous
 one. Skipping ahead is tempting but tends to produce systems that demo
 well and break under realistic load.
+
+| Phase | Goal | Status |
+|---|---|---|
+| 1 — Foundations | Minimal working pipeline (classifier → planner → router → executor → cost ledger) | ✅ Done |
+| 1.5 — Validation & quality | Benchmark harness + embedding classifier; ensure the foundation is measurable before adding capability | 🔄 Active |
+| 1.8 — Web playground | SvelteKit UI + generic `api` crate; demonstrates the orchestration story to non-Rust readers | ⏳ Planned |
+| 2 — Real RAG | Hybrid retrieval, reranking, semantic chunking, query rewriting, short-term memory | ⏳ Planned |
+| 3 — Cost optimization | Semantic cache, prompt caching, cascading router, budget enforcement | ⏳ Planned |
+| 4 — Scale & agents | Dynamic plans, self-correction, distributed workers, optional reference server | ⏳ Planned |
 
 ## Phase 1 — Foundations
 
@@ -55,8 +64,9 @@ well and break under realistic load.
 - **An HTTP server**. The `examples/05_actix_server.rs` is reserved for
   Phase 2 or later, once there is enough functionality to justify
   exposing it.
-- **A web playground UI**. Scheduled for an intermediate "Phase 1.5"
-  (see below).
+- **A web playground UI**. Scheduled for Phase 1.8 (see below).
+- **A benchmark harness and embedding classifier**. Scheduled for
+  Phase 1.5 (see below) as the validation gate for Phase 2.
 
 ### Success criteria
 
@@ -75,16 +85,73 @@ well and break under realistic load.
 
 ---
 
-## Phase 1.5 — Web playground (intermediate)
+## Phase 1.5 — Pipeline validation & quality
 
-> **Goal**: a SvelteKit-based web UI that makes the Phase 1 capabilities
-> demonstrable in a browser, with a real-time observability panel.
+> **Goal**: turn the Phase 1 "it compiles, it runs" story into a
+> "it is measurably correct and the classifier is not naive" story.
 
-This phase is **not** part of Phase 1 proper because it depends on Phase 1
-being complete (at least one provider, the router, the executor, the
-observability layer, the example pipeline). It is inserted before Phase 2
-because the playground will then double as a debugging tool while building
-the retrieval subsystem.
+Phase 1 closed with a working linear pipeline through `MockProvider`
+and Ollama (`02_summarize_mock` is the canonical demo). Before adding
+new capabilities (retrieval in Phase 2, web UI in Phase 1.8), the
+foundation needs validation: a benchmark harness that quantifies the
+cost-aware claim, and a classifier upgrade so intent routing isn't
+hardcoded keywords.
+
+### In scope
+
+- **Benchmark harness** in `crates/benchmark/` (new) or alongside
+  `crates/examples/`. Runs a fixed corpus of prompts through the
+  pipeline, records per-prompt tokens / latency / cost in a stable
+  format (CSV or JSONL), and produces a summary table. Used to:
+  - measure Tier 1 (keyword + template) baseline behavior;
+  - compare against Tier 1 + embedding classifier;
+  - regression-gate future PRs that touch the pipeline.
+- **Embedding-based intent classifier** via [`candle`](https://github.com/huggingface/candle).
+  Loads a small embedding model (bge-small or similar, ~30 MB),
+  embeds the prompt, scores cosine similarity against pre-computed
+  intent exemplars, picks the best match. Replaces (or layers on
+  top of) the current `KeywordClassifier`.
+- **Persistent cost ledger backend** (optional this phase) — at
+  least a JSONL append-only sink so the bench output and the
+  observability events share the same on-disk format.
+- **ADR-0009** documenting the validation gate criteria for entering
+  Phase 2.
+- **ADR-0010** documenting the embedding classifier design choice
+  (model size, dimension, threshold tuning).
+
+### Out of scope
+
+- LLM-based fallback classifier (Tier 2). Phase 3.
+- Multi-corpus benchmarks. One representative corpus this phase.
+- Fine-tuning the embedding model. Off-the-shelf weights only.
+
+### Success criteria
+
+- `cargo run --bin benchmark -- --corpus default` (or equivalent)
+  produces a deterministic CSV / JSONL with per-prompt
+  classification, plan size, tokens, latency, cost.
+- A side-by-side comparison shows the embedding classifier matches
+  or beats the keyword classifier on the bench corpus.
+- An ADR captures the validation gate ("Phase 2 may start when X").
+
+### Tracking
+
+- GitHub milestone: `v0.15 — Phase 1.5: Pipeline validation & quality`
+
+---
+
+## Phase 1.8 — Web playground
+
+> **Goal**: a SvelteKit-based web UI that makes the Phase 1 / 1.5
+> capabilities demonstrable in a browser, with a real-time
+> observability panel.
+
+This phase is **not** part of Phase 1 or 1.5 because it depends on
+the validated pipeline (at least one provider, the router, the
+executor, the observability layer, the benchmark harness so the
+overhead the UI adds is measurable). It is inserted before Phase 2
+because the playground will then double as a debugging tool while
+the retrieval subsystem is built.
 
 ### In scope
 
@@ -109,20 +176,26 @@ the retrieval subsystem.
 - Authentication. The playground is a local-only tool by default.
 - Multi-user sessions or persistence of conversations.
 
-### Why not in Phase 1
+### Why not in Phase 1 or 1.5
 
-A web UI before having anything to display would be a hollow demo.
-Phase 1 must produce a working pipeline first.
+A web UI before the pipeline is validated would be a hollow demo
+sitting on top of unmeasured behavior. Phase 1 must produce a working
+pipeline first; Phase 1.5 must measure it; then the UI can demonstrate
+it.
 
 ### Why not in Phase 4
 
-A web UI is the fastest way to make the routing and cost story tangible:
-hand-running examples on the CLI tells you whether the pipeline works,
-but a live observability panel with streaming output is what makes the
-decisions inspectable in real time. The same UI also doubles as a
-debugging tool while Phase 2 retrieval is built, so the value compounds.
-Saving it for "the end" forfeits both of those benefits during the
-phases when they matter most.
+A web UI is the fastest way to make the routing and cost story
+tangible: hand-running examples on the CLI tells you whether the
+pipeline works, but a live observability panel with streaming output
+is what makes the decisions inspectable in real time. The same UI
+also doubles as a debugging tool while Phase 2 retrieval is built,
+so the value compounds. Saving it for "the end" forfeits both of
+those benefits during the phases when they matter most.
+
+### Tracking
+
+- GitHub milestone: `v0.18 — Phase 1.8: Web Playground`
 
 ---
 
