@@ -24,6 +24,10 @@ tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 anyhow.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+# serde + serde_json needed by the `benchmark` bin for reading the
+# corpus file and writing JSONL results.
+serde.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true
