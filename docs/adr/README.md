@@ -23,6 +23,7 @@ If you are new to the project, the recommended reading order is:
 8. [ADR-0007 — Structure of `OrchestratorError`](0007-orchestrator-error-shape.md) — three-shape convention for the root error type
 9. [ADR-0008 — Two-tier tool invocation](0008-two-tier-tool-invocation.md) — orchestrator-side rules default, agentic fallback
 10. [ADR-0009 — Validation gate criteria for entering Phase 2](0009-validation-gate-for-phase-2.md) — quantitative + qualitative bar for Phase 1.5 → Phase 2
+11. [ADR-0010 — Embedding-based intent classifier design](0010-embedding-based-intent-classifier.md) — `candle` + `bge-small-en-v1.5`, centroid+cosine, threshold tuned on bench corpus
 
 ## Index
 
@@ -38,6 +39,7 @@ If you are new to the project, the recommended reading order is:
 | 0007 | [Structure of `OrchestratorError`](0007-orchestrator-error-shape.md) | Accepted | 2026-05-26 |
 | 0008 | [Two-tier tool invocation](0008-two-tier-tool-invocation.md) | Accepted | 2026-05-26 |
 | 0009 | [Validation gate criteria for entering Phase 2](0009-validation-gate-for-phase-2.md) | Accepted | 2026-05-26 |
+| 0010 | [Embedding-based intent classifier design](0010-embedding-based-intent-classifier.md) | Accepted | 2026-05-27 |
 
 ## Process
 
