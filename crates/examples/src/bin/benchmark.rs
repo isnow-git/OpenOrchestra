@@ -35,7 +35,6 @@ use std::time::{Duration, Instant};
 use anyhow::{anyhow, bail, Context, Result};
 use openorchestra_core::{
     cost::{Cost, TokenUsage},
-    planner::Planner,
     pricing::StaticPricing,
 };
 use openorchestra_executor::Executor;
@@ -82,11 +81,30 @@ impl ClassifierKind {
     }
 }
 
+#[derive(Debug, Clone, Copy)]
+enum EmbedderKind {
+    Ngram,
+    /// Only honored when the binary is built with the
+    /// `embedding-classifier` feature. Without the feature, selecting
+    /// `bert` is a hard error at startup.
+    Bert,
+}
+
+impl EmbedderKind {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Ngram => "ngram",
+            Self::Bert => "bert",
+        }
+    }
+}
+
 struct Args {
     corpus: PathBuf,
     output: PathBuf,
     baseline: Option<PathBuf>,
     classifier: ClassifierKind,
+    embedder: EmbedderKind,
 }
 
 fn parse_args() -> Result<Args> {
@@ -94,6 +112,7 @@ fn parse_args() -> Result<Args> {
     let mut output: Option<PathBuf> = None;
     let mut baseline: Option<PathBuf> = None;
     let mut classifier: ClassifierKind = ClassifierKind::Keyword;
+    let mut embedder: EmbedderKind = EmbedderKind::Ngram;
 
     let mut iter = std::env::args().skip(1);
     while let Some(arg) = iter.next() {
@@ -119,6 +138,14 @@ fn parse_args() -> Result<Args> {
                     }
                 };
             }
+            "--embedder" => {
+                let value = iter.next().context("--embedder needs a value")?;
+                embedder = match value.as_str() {
+                    "ngram" => EmbedderKind::Ngram,
+                    "bert" => EmbedderKind::Bert,
+                    other => bail!("unknown --embedder value {other:?}; expected ngram|bert"),
+                };
+            }
             "--help" | "-h" => {
                 print_usage();
                 std::process::exit(0);
@@ -132,6 +159,7 @@ fn parse_args() -> Result<Args> {
         output: output.unwrap_or_else(|| PathBuf::from("bench-results.jsonl")),
         baseline,
         classifier,
+        embedder,
     })
 }
 
@@ -146,6 +174,50 @@ fn print_usage() {
     println!("  --output      Path to write JSONL results (default: bench-results.jsonl)");
     println!("  --baseline    Path to a prior JSONL to diff against (optional)");
     println!("  --classifier  keyword (default) or embedding");
+    println!("  --embedder    ngram (default) or bert (requires --features embedding-classifier)");
+}
+
+fn build_classifier(args: &Args) -> Result<Box<dyn IntentClassifier>> {
+    match args.classifier {
+        ClassifierKind::Keyword => Ok(Box::new(KeywordClassifier::new())),
+        ClassifierKind::Embedding => match args.embedder {
+            EmbedderKind::Ngram => Ok(Box::new(EmbeddingClassifier::with_default_exemplars(
+                HashingNgramEmbedder::new(),
+            ))),
+            EmbedderKind::Bert => build_bert_classifier(),
+        },
+    }
+}
+
+#[cfg(feature = "embedding-classifier")]
+fn build_bert_classifier() -> Result<Box<dyn IntentClassifier>> {
+    use openorchestra_planner::default_exemplars;
+    let embedder = openorchestra_planner::CandleBertEmbedder::default_model()
+        .context("loading BERT embedder from HuggingFace Hub")?;
+    // BGE-family embeddings are well-clustered (typical unrelated-text
+    // similarity ≈ 0.65 – 0.75), so the 0.45 threshold the n-gram
+    // baseline uses would accept nearly every prompt. 0.75 was picked
+    // by sweeping the Phase 1.5 corpus — it's the best single
+    // operating point on that twelve-prompt set, but the corpus is too
+    // small to claim a tuned threshold. ADR-0010's *Follow-up actions*
+    // calls out a proper held-out tuner that should replace this
+    // hard-coded value.
+    let mut builder = EmbeddingClassifier::builder(embedder).with_threshold(BERT_DEFAULT_THRESHOLD);
+    for (intent, exemplars) in default_exemplars() {
+        builder = builder.with_intent(*intent, exemplars);
+    }
+    Ok(Box::new(builder.build()))
+}
+
+#[cfg(feature = "embedding-classifier")]
+const BERT_DEFAULT_THRESHOLD: f32 = 0.75;
+
+#[cfg(not(feature = "embedding-classifier"))]
+fn build_bert_classifier() -> Result<Box<dyn IntentClassifier>> {
+    bail!(
+        "--embedder bert requires the `embedding-classifier` feature. Rebuild with: \
+         cargo run -p openorchestra-examples --features embedding-classifier --bin benchmark -- …"
+    );
 }
 
 fn read_corpus(path: &PathBuf) -> Result<Vec<CorpusEntry>> {
@@ -164,20 +236,12 @@ async fn main() -> Result<()> {
     let args = parse_args()?;
     let corpus = read_corpus(&args.corpus)?;
 
-    // Two equivalent classifier instances: one for the planner (so
-    // the plan template matches the chosen intent), one for the bench
-    // loop's own correctness measurement. Both are deterministic, so
-    // they always agree.
-    let make_classifier = || -> Box<dyn IntentClassifier> {
-        match args.classifier {
-            ClassifierKind::Keyword => Box::new(KeywordClassifier::new()),
-            ClassifierKind::Embedding => Box::new(EmbeddingClassifier::with_default_exemplars(
-                HashingNgramEmbedder::new(),
-            )),
-        }
-    };
-    let classifier = make_classifier();
-    let planner = TemplatePlanner::new().with_classifier(make_classifier());
+    let classifier: Box<dyn IntentClassifier> = build_classifier(&args)?;
+    // Bypass the planner's internal classifier (which would
+    // double-classify and, for the BERT embedder, double-load the
+    // model). Drive `TemplatePlanner::plan_for_intent` directly from
+    // the intent the bench just picked.
+    let planner = TemplatePlanner::new();
 
     let mut results: Vec<BenchResult> = Vec::with_capacity(corpus.len());
     let mut latencies: Vec<Duration> = Vec::with_capacity(corpus.len());
@@ -185,9 +249,7 @@ async fn main() -> Result<()> {
 
     let overall_started = Instant::now();
     for entry in &corpus {
-        let picked = classifier.classify(&entry.prompt);
         let expected = entry.expected_intent.as_str();
-        let correct = picked.as_str() == expected;
 
         // Build a fresh executor per prompt so the mock state is
         // isolated. Synthetic Anthropic-style pricing for cost
@@ -212,10 +274,12 @@ async fn main() -> Result<()> {
         let executor = Executor::new(router, pricing);
 
         let started = Instant::now();
-        let plan = planner.plan(&entry.prompt).await?;
+        let picked = classifier.classify(&entry.prompt);
+        let plan = planner.plan_for_intent(picked, &entry.prompt)?;
         let outcome = executor.execute(plan).await;
         let elapsed = started.elapsed();
         latencies.push(elapsed);
+        let correct = picked.as_str() == expected;
 
         match outcome {
             Ok(result) => {
@@ -311,6 +375,7 @@ fn print_summary(
 
     println!("─── Benchmark summary ──────────────────────────────────────");
     println!("classifier   {}", args.classifier.as_str());
+    println!("embedder     {}", args.embedder.as_str());
     println!("corpus       {}", args.corpus.display());
     println!("output       {}", args.output.display());
     println!("entries      {}", corpus.len());

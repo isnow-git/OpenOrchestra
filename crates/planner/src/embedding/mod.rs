@@ -21,9 +21,13 @@
 
 use crate::intent::{Intent, IntentClassifier};
 
+#[cfg(feature = "embedding-classifier")]
+pub mod bert;
 mod exemplars;
 mod ngram;
 
+#[cfg(feature = "embedding-classifier")]
+pub use bert::{CandleBertEmbedder, DEFAULT_MODEL_ID};
 pub use exemplars::default_exemplars;
 pub use ngram::HashingNgramEmbedder;
 
