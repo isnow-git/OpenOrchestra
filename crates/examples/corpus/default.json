@@ -1,0 +1,62 @@
+[
+  {
+    "id": "s01",
+    "prompt": "Please summarize the following article in two sentences. The article describes the architecture of OpenOrchestra and its design goals around cost-aware LLM orchestration.",
+    "expected_intent": "summarize"
+  },
+  {
+    "id": "s02",
+    "prompt": "TL;DR: paste of long meeting transcript follows. Summarize.",
+    "expected_intent": "summarize"
+  },
+  {
+    "id": "s03",
+    "prompt": "Give me a SUMMARY of the decisions made today.",
+    "expected_intent": "summarize"
+  },
+  {
+    "id": "s04",
+    "prompt": "In short, what does this article claim?",
+    "expected_intent": "summarize"
+  },
+  {
+    "id": "s05",
+    "prompt": "Résume ce document en deux phrases.",
+    "expected_intent": "summarize"
+  },
+  {
+    "id": "s06",
+    "prompt": "En bref, quel est le sujet ?",
+    "expected_intent": "summarize"
+  },
+  {
+    "id": "u01",
+    "prompt": "What is the capital of Belgium?",
+    "expected_intent": "unknown"
+  },
+  {
+    "id": "u02",
+    "prompt": "Write a haiku about the sea.",
+    "expected_intent": "unknown"
+  },
+  {
+    "id": "u03",
+    "prompt": "Translate this paragraph to German.",
+    "expected_intent": "unknown"
+  },
+  {
+    "id": "u04",
+    "prompt": "Explain the difference between TCP and UDP.",
+    "expected_intent": "unknown"
+  },
+  {
+    "id": "u05",
+    "prompt": "Plan a three-day trip in Brussels.",
+    "expected_intent": "unknown"
+  },
+  {
+    "id": "u06",
+    "prompt": "Quelle est la racine carrée de 144 ?",
+    "expected_intent": "unknown"
+  }
+]
