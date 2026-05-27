@@ -40,7 +40,9 @@ use openorchestra_core::{
 };
 use openorchestra_executor::Executor;
 use openorchestra_llm::{providers::mock::MockProvider, router::Router};
-use openorchestra_planner::{IntentClassifier, KeywordClassifier, TemplatePlanner};
+use openorchestra_planner::{
+    EmbeddingClassifier, HashingNgramEmbedder, IntentClassifier, KeywordClassifier, TemplatePlanner,
+};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize)]
@@ -65,16 +67,33 @@ struct BenchResult {
     outcome: String,
 }
 
+#[derive(Debug, Clone, Copy)]
+enum ClassifierKind {
+    Keyword,
+    Embedding,
+}
+
+impl ClassifierKind {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Keyword => "keyword",
+            Self::Embedding => "embedding",
+        }
+    }
+}
+
 struct Args {
     corpus: PathBuf,
     output: PathBuf,
     baseline: Option<PathBuf>,
+    classifier: ClassifierKind,
 }
 
 fn parse_args() -> Result<Args> {
     let mut corpus: Option<PathBuf> = None;
     let mut output: Option<PathBuf> = None;
     let mut baseline: Option<PathBuf> = None;
+    let mut classifier: ClassifierKind = ClassifierKind::Keyword;
 
     let mut iter = std::env::args().skip(1);
     while let Some(arg) = iter.next() {
@@ -90,6 +109,16 @@ fn parse_args() -> Result<Args> {
                     iter.next().context("--baseline needs a path")?,
                 ));
             }
+            "--classifier" => {
+                let value = iter.next().context("--classifier needs a value")?;
+                classifier = match value.as_str() {
+                    "keyword" => ClassifierKind::Keyword,
+                    "embedding" => ClassifierKind::Embedding,
+                    other => {
+                        bail!("unknown --classifier value {other:?}; expected keyword|embedding")
+                    }
+                };
+            }
             "--help" | "-h" => {
                 print_usage();
                 std::process::exit(0);
@@ -102,6 +131,7 @@ fn parse_args() -> Result<Args> {
         corpus: corpus.ok_or_else(|| anyhow!("--corpus is required"))?,
         output: output.unwrap_or_else(|| PathBuf::from("bench-results.jsonl")),
         baseline,
+        classifier,
     })
 }
 
@@ -112,9 +142,10 @@ fn print_usage() {
     println!("  benchmark --corpus PATH [--output PATH] [--baseline PATH]");
     println!();
     println!("FLAGS:");
-    println!("  --corpus    Path to the corpus JSON file (required)");
-    println!("  --output    Path to write JSONL results (default: bench-results.jsonl)");
-    println!("  --baseline  Path to a prior JSONL to diff against (optional)");
+    println!("  --corpus      Path to the corpus JSON file (required)");
+    println!("  --output      Path to write JSONL results (default: bench-results.jsonl)");
+    println!("  --baseline    Path to a prior JSONL to diff against (optional)");
+    println!("  --classifier  keyword (default) or embedding");
 }
 
 fn read_corpus(path: &PathBuf) -> Result<Vec<CorpusEntry>> {
@@ -133,8 +164,20 @@ async fn main() -> Result<()> {
     let args = parse_args()?;
     let corpus = read_corpus(&args.corpus)?;
 
-    let classifier = KeywordClassifier::new();
-    let planner = TemplatePlanner::new();
+    // Two equivalent classifier instances: one for the planner (so
+    // the plan template matches the chosen intent), one for the bench
+    // loop's own correctness measurement. Both are deterministic, so
+    // they always agree.
+    let make_classifier = || -> Box<dyn IntentClassifier> {
+        match args.classifier {
+            ClassifierKind::Keyword => Box::new(KeywordClassifier::new()),
+            ClassifierKind::Embedding => Box::new(EmbeddingClassifier::with_default_exemplars(
+                HashingNgramEmbedder::new(),
+            )),
+        }
+    };
+    let classifier = make_classifier();
+    let planner = TemplatePlanner::new().with_classifier(make_classifier());
 
     let mut results: Vec<BenchResult> = Vec::with_capacity(corpus.len());
     let mut latencies: Vec<Duration> = Vec::with_capacity(corpus.len());
@@ -267,6 +310,7 @@ fn print_summary(
     };
 
     println!("─── Benchmark summary ──────────────────────────────────────");
+    println!("classifier   {}", args.classifier.as_str());
     println!("corpus       {}", args.corpus.display());
     println!("output       {}", args.output.display());
     println!("entries      {}", corpus.len());

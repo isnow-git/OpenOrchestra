@@ -30,8 +30,13 @@
 #![cfg_attr(not(test), warn(clippy::unwrap_used))]
 #![cfg_attr(not(test), warn(clippy::expect_used))]
 
+pub mod embedding;
 pub mod intent;
 pub mod template;
 
+pub use embedding::{
+    default_exemplars, Embedder, EmbeddingClassifier, EmbeddingClassifierBuilder,
+    HashingNgramEmbedder,
+};
 pub use intent::{Intent, IntentClassifier, KeywordClassifier};
 pub use template::{TemplatePlanner, OP_LLM_COMPLETE, OP_LOAD_INPUT};
