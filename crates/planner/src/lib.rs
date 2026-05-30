@@ -38,5 +38,7 @@ pub use embedding::{
     default_exemplars, Embedder, EmbeddingClassifier, EmbeddingClassifierBuilder,
     HashingNgramEmbedder,
 };
+#[cfg(feature = "embedding-classifier")]
+pub use embedding::{CandleBertEmbedder, DEFAULT_MODEL_ID};
 pub use intent::{Intent, IntentClassifier, KeywordClassifier};
 pub use template::{TemplatePlanner, OP_LLM_COMPLETE, OP_LOAD_INPUT};

@@ -29,6 +29,12 @@ tracing-subscriber.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
+[features]
+# Pass-through for the planner's BERT embedder. Enables `--embedder
+# bert` on the `benchmark` bin. Off by default to keep cold-build time
+# bounded; opt in with `--features embedding-classifier` when running.
+embedding-classifier = ["openorchestra-planner/embedding-classifier"]
+
 [lints]
 workspace = true
 

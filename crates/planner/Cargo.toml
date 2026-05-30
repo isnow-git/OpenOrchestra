@@ -21,6 +21,30 @@ serde_json.workspace = true
 thiserror.workspace = true
 tracing.workspace = true
 
+# --- Optional dependencies for the `embedding-classifier` feature ---
+# Pull the BERT runtime (candle) plus tokenizers and the HuggingFace
+# Hub client only when the consumer opts in. Default builds keep the
+# planner crate light (no ML deps, no C-compiler requirements).
+candle-core = { workspace = true, optional = true }
+candle-nn = { workspace = true, optional = true }
+candle-transformers = { workspace = true, optional = true }
+tokenizers = { workspace = true, optional = true }
+hf-hub = { workspace = true, optional = true }
+anyhow = { workspace = true, optional = true }
+
+[features]
+# Opt-in BERT embedder (see crates/planner/src/embedding/bert.rs).
+# Adds ~5 minutes to first-run compile time and downloads ~33 MB of
+# model weights on first construction.
+embedding-classifier = [
+    "dep:candle-core",
+    "dep:candle-nn",
+    "dep:candle-transformers",
+    "dep:tokenizers",
+    "dep:hf-hub",
+    "dep:anyhow",
+]
+
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt"] }
 tokio-test.workspace = true
