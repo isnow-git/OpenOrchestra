@@ -96,7 +96,7 @@ candle-transformers = { version = "0.10", default-features = false }
 # Pinned to the same minor as the candle-core transitive (which itself
 # requires the `onig` feature) to avoid two versions of `tokenizers` in
 # the dependency graph.
-tokenizers = { version = "0.22", default-features = false, features = ["onig"] }
+tokenizers = { version = "0.23", default-features = false, features = ["onig"] }
 hf-hub = { version = "0.4", default-features = false, features = ["ureq", "rustls-tls"] }
 
 # --- Testing ---
