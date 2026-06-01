@@ -50,7 +50,7 @@ serde.workspace = true
 
 # --- OTLP exporter (optional, gated by `otlp` feature) ---
 opentelemetry = { version = "0.27", optional = true }
-opentelemetry_sdk = { version = "0.27", optional = true , features = ["rt-tokio"] }
+opentelemetry_sdk = { version = "0.32", optional = true , features = ["rt-tokio"] }
 opentelemetry-otlp = { version = "0.27", optional = true , features = ["grpc-tonic", "trace"] }
 tracing-opentelemetry = { version = "0.28", optional = true }
 
