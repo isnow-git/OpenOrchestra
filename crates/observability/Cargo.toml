@@ -55,7 +55,7 @@ opentelemetry-otlp = { version = "0.27", optional = true , features = ["grpc-ton
 tracing-opentelemetry = { version = "0.28", optional = true }
 
 # --- Prometheus exporter (optional, gated by `prometheus` feature) ---
-metrics-exporter-prometheus = { version = "0.16", optional = true, features = ["http-listener"] }
+metrics-exporter-prometheus = { version = "0.18", optional = true, features = ["http-listener"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
